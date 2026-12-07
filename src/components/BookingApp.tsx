@@ -111,6 +111,7 @@ const BookingApp = ({ brand, themeClass, showStarField = true }: BookingAppProps
           client_region: region === "nepal" ? "Within Nepal" : "Outside Nepal",
           payment_method: method === "bank" ? "Bank Transfer" : "QR (Fonepay)",
           notes: bookingData.notes,
+          dashboard_booking_id: bookingData.bookingId || undefined,
           payment_status: "paid",
           brand: brand.name,
         }),

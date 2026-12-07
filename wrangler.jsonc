@@ -12,7 +12,11 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/books", "/books/*"]
   },
-  // AKASHVANI_API_URL, AKASHVANI_API_KEY and BOOKS_PASSWORD are secrets — set them with
+  // Bookings are sent to the Astro Consult dashboard (see server/booking.ts).
+  "vars": {
+    "PLATFORM_API_URL": "https://consult.astrokarmaz.com"
+  },
+  // AKASHVANI_API_URL, AKASHVANI_API_KEY, BOOKS_PASSWORD and PLATFORM_API_KEY are secrets — set them with
   // `npx wrangler secret put <NAME>`, never here. Locally they live in .dev.vars.
   "compatibility_flags": [
     "nodejs_compat"

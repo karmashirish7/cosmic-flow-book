@@ -1,10 +1,11 @@
 /**
  * Cloudflare Worker entry. Serves the built site from ./dist and handles
- * /api/kundli. Secrets come from `wrangler secret put` (or .dev.vars locally).
+ * /api/kundli and /api/booking (→ Astro Consult dashboard). Secrets come from `wrangler secret put` (or .dev.vars locally).
  */
 import { handleKundli, type KundliEnv } from '../server/kundli'
+import { handleBooking, type BookingEnv } from '../server/booking'
 
-interface Env extends KundliEnv {
+interface Env extends KundliEnv, BookingEnv {
   ASSETS: { fetch(req: Request): Promise<Response> }
   /** Password for the private /books pages. Unset = /books is locked for everyone. */
   BOOKS_PASSWORD?: string
@@ -121,6 +122,7 @@ export default {
     const url = new URL(req.url)
     const { pathname } = url
     if (pathname === '/api/kundli') return handleKundli(req, env)
+    if (pathname === '/api/booking' || pathname.startsWith('/api/booking/')) return handleBooking(req, env, url)
     if (pathname.startsWith('/api/')) return new Response('Not found', { status: 404 })
     if (isBooksPath(pathname)) return handleBooks(req, env, url)
     return env.ASSETS.fetch(req)
