@@ -24,7 +24,8 @@ import {
   isBookableDate,
   toDateValue,
 } from "@/lib/bookingDates";
-import { CURRENCY, NPR_EQUIVALENT_NOTE, SERVICES, formatAmount, priceFor, type Region } from "@/pricing";
+import { CURRENCY, NPR_EQUIVALENT_NOTE, SERVICES, formatAmount, formatPayableAmount, priceFor, type Region } from "@/pricing";
+import { fetchFreeTimes, holdBooking, type SlotsResult } from "@/lib/platformBooking";
 
 const fmt12 = (h: number, m: number) => {
   const period = h >= 12 ? "PM" : "AM";
@@ -41,6 +42,7 @@ const NPT_SLOTS = Array.from({ length: 28 }, (_, i) => {
 const REQUIRED_FIELDS = [
   { field: "name", label: "Name" },
   { field: "phone", label: "Phone Number" },
+  { field: "email", label: "Email" },
   { field: "dob", label: "Date of Birth" },
   { field: "birthTime", label: "Birth Time" },
   { field: "birthPlace", label: "Birth Place" },
@@ -56,6 +58,21 @@ const listFields = (fields: string[]) => {
   return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 };
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const toValue = (h: number, m: number) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+const fromValue = (v: string) => v.split(":").map(Number) as [number, number];
+const FALLBACK_TIMES = NPT_SLOTS.map(({ h, m }) => toValue(h, m));
+
+/** The birth place's timezone is not asked for; Nepal clients are assumed born in Nepal. */
+const guessBirthTimezone = (region: Region) => {
+  if (region === "nepal") return "Asia/Kathmandu";
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kathmandu";
+  } catch {
+    return "Asia/Kathmandu";
+  }
+};
+
 interface BookingFormProps {
   region: Region;
   onSubmit: (data: Record<string, string>) => void;
@@ -67,6 +84,13 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
   const [missing, setMissing] = useState<string[]>([]);
   const [dateOpen, setDateOpen] = useState(false);
   const [dateUnavailable, setDateUnavailable] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  /** Free times from the dashboard calendar for the chosen service + date. */
+  const [slots, setSlots] = useState<SlotsResult | { status: "idle" | "loading" }>({ status: "idle" });
+  const [slotsVersion, setSlotsVersion] = useState(0);
+  /** The booking already held in the dashboard, so going back and resubmitting doesn't hold it twice. */
+  const [held, setHeld] = useState<{ key: string; bookingId: string } | null>(null);
 
 
   const [form, setForm] = useState({
@@ -147,15 +171,37 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
     document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [handleServiceChange]);
 
+  useEffect(() => {
+    if (!form.service || !form.date) {
+      setSlots({ status: "idle" });
+      return;
+    }
+    const ctrl = new AbortController();
+    setSlots({ status: "loading" });
+    fetchFreeTimes(form.service, form.date, ctrl.signal)
+      .then((result) => {
+        setSlots(result);
+        // A time picked earlier may not be free for this service/day.
+        if (result.status === "ok") setForm((prev) => (prev.time && !result.times.includes(prev.time) ? { ...prev, time: "" } : prev));
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [form.service, form.date, slotsVersion]);
+
+  const timeChoices = slots.status === "ok" ? slots.times : slots.status === "fallback" ? FALLBACK_TIMES : [];
+
   const handleChange = (field: string, value: string) => {
+    setSubmitError("");
     setForm((prev) => ({ ...prev, [field]: value }));
     // Drop the field from the outstanding list as soon as it is filled in.
     if (value) setMissing((prev) => (prev.includes(field) ? prev.filter((f) => f !== field) : prev));
     if (field === "date") setDateUnavailable(false);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitError("");
     // Whitespace alone is not an answer, so compare on the trimmed value.
     const empty = REQUIRED_FIELDS.filter(
       ({ field }) => !String(form[field as keyof typeof form] ?? "").trim(),
@@ -169,9 +215,45 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
     setDateUnavailable(dateUnavailable);
 
     if (empty.length > 0 || dateUnavailable) return;
+    if (!EMAIL.test(form.email.trim())) {
+      setSubmitError("Please enter a valid email address.");
+      return;
+    }
+
+    // Hold the slot in the dashboard calendar. If the calendar can't be reached,
+    // carry on as before (the booking still goes out via WhatsApp).
+    const key = [form.service, form.date, form.time, form.email.trim().toLowerCase()].join("|");
+    let bookingId = held?.key === key ? held.bookingId : "";
+    if (!bookingId) {
+      setSubmitting(true);
+      const result = await holdBooking({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        region,
+        amountLabel: form.amount ? formatPayableAmount(form.amount, region) : "",
+        birthTimezone: guessBirthTimezone(region),
+      });
+      setSubmitting(false);
+      if (result.status === "rejected") {
+        setSubmitError(result.message);
+        if (result.timeTaken) {
+          setForm((prev) => ({ ...prev, time: "" }));
+          setSlotsVersion((v) => v + 1);
+        }
+        return;
+      }
+      if (result.status === "held") {
+        bookingId = result.bookingId;
+        setHeld({ key, bookingId });
+      }
+    }
+
     onSubmit({
       ...form,
       name: form.name.trim(),
+      email: form.email.trim(),
+      bookingId,
       location: region === "nepal" ? "nepal" : "outside",
     });
   };
@@ -291,12 +373,13 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
                 />
               </div>
               <div>
-                <Label className="text-muted-foreground text-xs mb-1.5 block">Email</Label>
+                <Label className="text-muted-foreground text-xs mb-1.5 block">Email *</Label>
                 <Input
                   value={form.email}
                   onChange={(e) => handleChange("email", e.target.value)}
                   placeholder="email@example.com"
                   type="email"
+                  required
                   className={inputClass}
                 />
               </div>
@@ -438,15 +521,30 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
             <div className="mt-4">
               <h4 className="font-medium text-sm text-foreground mb-1">Preferred Time Slots *</h4>
               <p className="text-muted-foreground text-[11px] mb-3 leading-relaxed">
-                All times are in Nepal Time (NPT). This is your <em>preferred</em> slot only.
+                All times are in Nepal Time (NPT).{" "}
+                {slots.status === "ok" ? "Only times that are still free are shown." : <>This is your <em>preferred</em> slot only.</>}
               </p>
-              <Select value={form.time} onValueChange={(v) => handleChange("time", v)}>
+              <Select
+                value={form.time}
+                onValueChange={(v) => handleChange("time", v)}
+                disabled={timeChoices.length === 0}
+              >
                 <SelectTrigger className={inputClass}>
-                  <SelectValue placeholder="Select a time slot" />
+                  <SelectValue
+                    placeholder={
+                      !form.service || !form.date
+                        ? "Pick a service and date first"
+                        : slots.status === "loading"
+                          ? "Checking free times…"
+                          : timeChoices.length === 0
+                            ? "No free times on this day. Please pick another date."
+                            : "Select a time slot"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  {NPT_SLOTS.map(({ h, m }) => {
-                    const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+                  {timeChoices.map((value) => {
+                    const [h, m] = fromValue(value);
                     return (
                       <SelectItem key={value} value={value}>
                         {fmt12(h, m)} NPT
@@ -459,7 +557,17 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-gold/30 bg-gold/5 p-3">
                 <MessageCircle className="h-4 w-4 text-gold flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-foreground/90 leading-relaxed">
-                  Your final consultation time will be <strong className="text-gold">reconfirmed by our team via WhatsApp</strong> after booking. The slot you pick here is just your preference.
+                  {slots.status === "ok" ? (
+                    <>
+                      Your chosen time is <strong className="text-gold">reserved for 48 hours</strong> while we check your payment. Our team
+                      will confirm it via WhatsApp.
+                    </>
+                  ) : (
+                    <>
+                      Your final consultation time will be <strong className="text-gold">reconfirmed by our team via WhatsApp</strong> after
+                      booking. The slot you pick here is just your preference.
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -470,9 +578,10 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
           <div>
             <button
               type="submit"
-              className="w-full btn-primary-glow rounded-xl py-4 text-base font-semibold tracking-wide"
+              disabled={submitting}
+              className="w-full btn-primary-glow rounded-xl py-4 text-base font-semibold tracking-wide disabled:opacity-70"
             >
-              Schedule Consultation
+              {submitting ? "Reserving your time…" : "Schedule Consultation"}
             </button>
 
             <p aria-live="polite" className="text-center text-sm font-medium text-destructive empty:hidden mt-3">
@@ -480,7 +589,7 @@ const BookingForm = ({ region, onSubmit }: BookingFormProps) => {
                 ? `Please fill in ${listFields(missing)} before scheduling.`
                 : dateUnavailable
                   ? `That consultation date is no longer available. ${BOOKING_DATE_HINT}`
-                  : ""}
+                  : submitError}
             </p>
           </div>
         </motion.form>
