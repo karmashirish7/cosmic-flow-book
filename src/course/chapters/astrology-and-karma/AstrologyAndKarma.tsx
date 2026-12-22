@@ -1,14 +1,22 @@
-import { Topic, Prose } from '@/course/kit'
+import { WhatIsAstrology, History, Science, PlanetsAndUs, DeshKaalPatra } from './TopicsIntro'
+import { BhagyaVsKarma, TypesOfKarma, BhagyaIsPastKarma, CreateYourBhagya, AstrologerEthics, ConsultingWisely } from './TopicsKarma'
 
-// Chapter 1 — waiting for content. Topics, text and visuals go here.
+// Chapter 1: Astrology and Karma. Each topic lives in TopicsIntro.tsx or TopicsKarma.tsx;
+// its visuals are in ./visuals. Reorder topics here.
 export default function AstrologyAndKarma() {
   return (
     <>
-      <Topic id="placeholder" title="Content coming">
-        <Prose>
-          <p>This chapter's topics, explanations and visuals will be added here.</p>
-        </Prose>
-      </Topic>
+      <WhatIsAstrology />
+      <History />
+      <Science />
+      <PlanetsAndUs />
+      <DeshKaalPatra />
+      <BhagyaVsKarma />
+      <TypesOfKarma />
+      <BhagyaIsPastKarma />
+      <CreateYourBhagya />
+      <AstrologerEthics />
+      <ConsultingWisely />
     </>
   )
 }

@@ -1,12 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { motion, useScroll, useSpring } from 'framer-motion'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
+import { ArrowLeft, ArrowRight, Menu, X } from 'lucide-react'
 import CourseLayout from './CourseLayout'
 import { CHAPTERS } from '@/lib/course'
 import { cn } from '@/lib/utils'
 import { useActiveIndex } from '@/course/kit'
-import { useLang, useT } from '@/i18n/language'
+import { digits, useLang, useT } from '@/i18n/language'
 
 interface TopicLink { id: string; title: string }
 
@@ -17,9 +17,17 @@ function useTopics(root: React.RefObject<HTMLElement>, key: string) {
   useEffect(() => {
     const el = root.current
     if (!el) return
+    // A link like /course/concepts/cosmos#week should land on that topic, but the chapter
+    // loads after the page does, so jump there once the topic appears.
+    let pendingHash = decodeURIComponent(window.location.hash.slice(1))
     const scan = () => {
       const next = [...el.querySelectorAll<HTMLElement>('[data-topic]')].map(n => ({ id: n.id, title: n.dataset.topic! }))
       setTopics(prev => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+      if (pendingHash && next.some(tp => tp.id === pendingHash)) {
+        const target = document.getElementById(pendingHash)
+        pendingHash = ''
+        requestAnimationFrame(() => target?.scrollIntoView())
+      }
     }
     // The chapter loads lazily, so look again once its sections appear.
     const mo = new MutationObserver(scan)
@@ -35,6 +43,123 @@ function useTopics(root: React.RefObject<HTMLElement>, key: string) {
     [topics],
   )
   return { topics, active: topics[index]?.id ?? null }
+}
+
+/**
+ * The chapter's table of contents, folded away behind a burger button.
+ * The button stays on screen and shows the topic being read; the list slides in from the left.
+ */
+function TopicMenu({ chapterLabel, title, topics, active }: {
+  chapterLabel: string; title: string; topics: TopicLink[]; active: string | null
+}) {
+  const [open, setOpen] = useState(false)
+  const { lang } = useLang()
+  const t = useT()
+  const current = topics.findIndex(tp => tp.id === active)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow }
+  }, [open])
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-controls="topic-menu"
+        className="group fixed bottom-5 left-5 z-40 flex max-w-[calc(100vw-2.5rem)] items-center gap-3 rounded-full border border-border bg-card/90 py-2 pl-2 pr-4 shadow-[0_12px_30px_-12px_rgba(30,20,60,0.45)] backdrop-blur transition hover:border-primary/50 xl:bottom-auto xl:top-32 xl:pr-2"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition group-hover:scale-105">
+          <Menu className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 text-left leading-tight xl:hidden">
+          <span className="block text-[0.65rem] font-semibold uppercase tracking-widest text-muted-foreground">
+            {t('Topics', 'विषयहरू')}{current >= 0 && ` · ${digits(current + 1, lang)}/${digits(topics.length, lang)}`}
+          </span>
+          <span className="block max-w-[14rem] truncate text-sm font-medium text-foreground">
+            {current >= 0 ? topics[current].title : title}
+          </span>
+        </span>
+        {/* Wide screens: just the round button in the margin, with the topic name on hover */}
+        <span className="pointer-events-none absolute left-full ml-3 hidden whitespace-nowrap rounded-lg border border-border bg-card px-3 py-1.5 text-sm opacity-0 shadow-md transition-opacity group-hover:opacity-100 xl:block">
+          {current >= 0 ? topics[current].title : t('Topics', 'विषयहरू')}
+        </span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              key="scrim"
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+            />
+            <motion.aside
+              key="panel"
+              id="topic-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('Topics in this chapter', 'यो अध्यायका विषयहरू')}
+              className="fixed inset-y-0 left-0 z-50 flex w-[min(22rem,88vw)] flex-col bg-card shadow-2xl"
+              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+            >
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#14152e] via-[#1d1b3d] to-[#3a1d33] px-6 pb-6 pt-5 text-white">
+                <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-400/20 blur-3xl" />
+                <div className="relative flex items-center justify-between">
+                  <Link to="/course/concepts" onClick={() => setOpen(false)} className="text-sm text-white/70 hover:text-white">
+                    ← {t('All chapters', 'सबै अध्याय')}
+                  </Link>
+                  <button type="button" onClick={() => setOpen(false)} aria-label={t('Close', 'बन्द गर्नुहोस्')}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="relative mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300/90">{chapterLabel}</p>
+                <p className="relative font-serif text-2xl font-semibold">{title}</p>
+              </div>
+
+              <ol className="flex-1 overflow-y-auto px-3 py-4">
+                {topics.map((tp, i) => {
+                  const on = tp.id === active
+                  return (
+                    <motion.li key={tp.id}
+                      initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.05 + i * 0.03 }}>
+                      <a
+                        href={`#${tp.id}`}
+                        onClick={() => setOpen(false)}
+                        aria-current={on ? 'location' : undefined}
+                        className={cn(
+                          'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
+                          on ? 'bg-primary/10 font-medium text-primary' : 'text-foreground/80 hover:bg-muted',
+                        )}
+                      >
+                        <span className={cn(
+                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums',
+                          on ? 'border-primary bg-primary text-primary-foreground' : i < current ? 'border-primary/40 text-primary' : 'border-border text-muted-foreground',
+                        )}>
+                          {digits(i + 1, lang)}
+                        </span>
+                        {tp.title}
+                      </a>
+                    </motion.li>
+                  )
+                })}
+              </ol>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  )
 }
 
 export default function Chapter() {
@@ -71,38 +196,18 @@ export default function Chapter() {
         style={{ scaleX: progress }}
       />
 
-      <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-        <aside className="hidden lg:block">
-          <nav className="sticky top-32">
-            <Link to="/course/concepts" className="text-sm text-muted-foreground hover:text-primary">← {t('All chapters', 'सबै अध्याय')}</Link>
-            <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {chapterN(index + 1)}
-            </p>
-            <p className="font-serif font-semibold text-foreground">{title}</p>
-            <ol className="mt-4 space-y-1 border-l border-border">
-              {topics.map(t => (
-                <li key={t.id}>
-                  <a
-                    href={`#${t.id}`}
-                    className={cn(
-                      '-ml-px block border-l-2 py-1 pl-3 text-sm transition-colors',
-                      t.id === active
-                        ? 'border-primary font-medium text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {t.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </aside>
+      <TopicMenu
+        chapterLabel={chapterN(index + 1)}
+        title={title}
+        topics={topics}
+        active={active}
+      />
 
+      <div className="mx-auto max-w-5xl">
         <div className="min-w-0">
           <header className="border-b border-border pb-10">
-            <Link to="/course/concepts" className="text-sm text-muted-foreground hover:text-primary lg:hidden">← {t('All chapters', 'सबै अध्याय')}</Link>
-            <p className="mt-4 text-sm font-semibold uppercase tracking-widest text-primary lg:mt-0">{chapterN(index + 1)}</p>
+            <Link to="/course/concepts" className="text-sm text-muted-foreground hover:text-primary">← {t('All chapters', 'सबै अध्याय')}</Link>
+            <p className="mt-4 text-sm font-semibold uppercase tracking-widest text-primary">{chapterN(index + 1)}</p>
             <h1 className="mt-2 font-serif text-4xl sm:text-5xl font-semibold leading-tight text-gold">{title}</h1>
             <p className="mt-2 text-xl text-muted-foreground">{t(chapter.subtitle.en, chapter.subtitle.ne)}</p>
           </header>

@@ -89,3 +89,8 @@ export function LanguageSwitch({ className }: { className?: string }) {
     </div>
   )
 }
+
+/** Writes a number in Devanagari digits when the page is in Nepali. */
+export function digits(n: number | string, lang: 'en' | 'ne') {
+  return lang === 'ne' ? String(n).replace(/\d/g, d => '०१२३४५६७८९'[Number(d)]) : String(n)
+}
