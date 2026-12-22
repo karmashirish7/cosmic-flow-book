@@ -1,2 +1,4 @@
 /books*
   X-Robots-Tag: noindex, nofollow
+/course*
+  X-Robots-Tag: noindex, nofollow

@@ -7,19 +7,21 @@ import { handleBooking, type BookingEnv } from '../server/booking'
 
 interface Env extends KundliEnv, BookingEnv {
   ASSETS: { fetch(req: Request): Promise<Response> }
-  /** Password for the private /books pages. Unset = /books is locked for everyone. */
+  /** Password for the private /course and /books pages. Unset = they are locked for everyone. */
   BOOKS_PASSWORD?: string
 }
 
-// ─── Private /books: password form + cookie ──────────────────────────────────
+// ─── Private /course and /books: password form + cookie ──────────────────────
+// Every page of the course and every book needs the password. One login covers both.
 
-const BOOKS_COOKIE = 'books_auth'
-const BOOKS_LOGIN = '/books/login'
-const isBooksPath = (p: string) => p === '/books' || p.startsWith('/books/')
+const PRIVATE_COOKIE = 'course_auth'
+const PRIVATE_LOGIN = '/course/login'
+const under = (p: string, root: string) => p === root || p.startsWith(`${root}/`)
+const isPrivatePath = (p: string) => under(p, '/course') || under(p, '/books')
 
 /** Cookie value: a hash of the password, so the cookie never holds the password itself. */
 async function booksToken(password: string): Promise<string> {
-  const data = new TextEncoder().encode(`astrokarmaz-books:${password}`)
+  const data = new TextEncoder().encode(`astrokarmaz-course:${password}`)
   const hash = await crypto.subtle.digest('SHA-256', data)
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
@@ -47,7 +49,7 @@ function loginPage(next: string, wrong: boolean): Response {
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Books · Astrokarmaz</title>
+<title>Course · Astrokarmaz</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
@@ -64,8 +66,8 @@ function loginPage(next: string, wrong: boolean): Response {
   .err { margin: 10px 0 0; color: #f08d99; font-size: 14px; }
 </style></head>
 <body>
-<form method="post" action="${BOOKS_LOGIN}">
-  <h1>Books</h1>
+<form method="post" action="${PRIVATE_LOGIN}">
+  <h1>Astrokarmaz Course</h1>
   <p>Enter the password to continue.</p>
   <label for="pw">Password</label>
   <input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
@@ -84,8 +86,8 @@ function loginPage(next: string, wrong: boolean): Response {
   })
 }
 
-async function handleBooks(req: Request, env: Env, url: URL): Promise<Response> {
-  // The list of books is part of the course now; only the book pages need the password.
+async function handlePrivate(req: Request, env: Env, url: URL): Promise<Response> {
+  // The list of books is part of the course now.
   if (url.pathname === '/books' || url.pathname === '/books/') {
     return Response.redirect(new URL('/course/books', url).toString(), 301)
   }
@@ -93,24 +95,24 @@ async function handleBooks(req: Request, env: Env, url: URL): Promise<Response> 
   const password = env.BOOKS_PASSWORD
   const expected = password ? await booksToken(password) : null
 
-  if (url.pathname === BOOKS_LOGIN) {
-    if (req.method !== 'POST') return Response.redirect(new URL('/course/books', url).toString(), 303)
+  if (url.pathname === PRIVATE_LOGIN) {
+    if (req.method !== 'POST') return Response.redirect(new URL('/course', url).toString(), 303)
     const form = await req.formData().catch(() => null)
     const given = String(form?.get('password') ?? '')
-    const nextRaw = String(form?.get('next') ?? '/books')
-    const next = isBooksPath(nextRaw) && nextRaw !== BOOKS_LOGIN ? nextRaw : '/books'
+    const nextRaw = String(form?.get('next') ?? '/course')
+    const next = isPrivatePath(nextRaw) && nextRaw !== PRIVATE_LOGIN ? nextRaw : '/course'
     if (!expected || !safeEqual(await booksToken(given), expected)) return loginPage(next, true)
     return new Response(null, {
       status: 303,
       headers: {
         Location: next,
-        'Set-Cookie': `${BOOKS_COOKIE}=${expected}; Path=/books; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}`,
+        'Set-Cookie': `${PRIVATE_COOKIE}=${expected}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}`,
         'Cache-Control': 'no-store',
       },
     })
   }
 
-  const cookie = readCookie(req, BOOKS_COOKIE)
+  const cookie = readCookie(req, PRIVATE_COOKIE)
   if (!expected || !cookie || !safeEqual(cookie, expected)) {
     return loginPage(url.pathname + url.search, false)
   }
@@ -129,7 +131,7 @@ export default {
     if (pathname === '/api/kundli') return handleKundli(req, env)
     if (pathname === '/api/booking' || pathname.startsWith('/api/booking/')) return handleBooking(req, env, url)
     if (pathname.startsWith('/api/')) return new Response('Not found', { status: 404 })
-    if (isBooksPath(pathname)) return handleBooks(req, env, url)
+    if (isPrivatePath(pathname)) return handlePrivate(req, env, url)
     return env.ASSETS.fetch(req)
   },
 }
