@@ -85,11 +85,16 @@ function loginPage(next: string, wrong: boolean): Response {
 }
 
 async function handleBooks(req: Request, env: Env, url: URL): Promise<Response> {
+  // The list of books is part of the course now; only the book pages need the password.
+  if (url.pathname === '/books' || url.pathname === '/books/') {
+    return Response.redirect(new URL('/course/books', url).toString(), 301)
+  }
+
   const password = env.BOOKS_PASSWORD
   const expected = password ? await booksToken(password) : null
 
   if (url.pathname === BOOKS_LOGIN) {
-    if (req.method !== 'POST') return Response.redirect(new URL('/books', url).toString(), 303)
+    if (req.method !== 'POST') return Response.redirect(new URL('/course/books', url).toString(), 303)
     const form = await req.formData().catch(() => null)
     const given = String(form?.get('password') ?? '')
     const nextRaw = String(form?.get('next') ?? '/books')

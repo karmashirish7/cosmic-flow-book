@@ -7,11 +7,16 @@ import { lazy, Suspense, useEffect, useRef } from "react";
 import AstroKarmaz from "./pages/AstroKarmaz";
 import AiPredictor from "./pages/AiPredictor";
 import Kundli from "./pages/Kundli";
-import Books from "./pages/Books";
+import CourseHome from "./pages/course/CourseHome";
+import Concepts from "./pages/course/Concepts";
+import Chapter from "./pages/course/Chapter";
+import ComingSoon from "./pages/course/ComingSoon";
+import Books from "./pages/course/Books";
 
 // The 3D sky (three.js) loads only when someone opens Explore.
 const Explore = lazy(() => import("./pages/Explore"));
 import NotFound from "./pages/NotFound";
+import { LanguageProvider } from "./i18n/language";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +40,7 @@ function MetaPixelPageView() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <LanguageProvider>
     <TooltipProvider>
       <Toaster />
       <Sonner />
@@ -47,8 +53,15 @@ const App = () => (
           <Route path="/astrokarmaz" element={<Navigate to="/" replace />} />
           <Route path="/ai-predictor" element={<AiPredictor />} />
           <Route path="/kundli" element={<Kundli />} />
-          {/* Private: not linked anywhere, noindex. */}
-          <Route path="/books" element={<Books />} />
+          {/* The books list now lives in the course (the worker redirects /books too). */}
+          <Route path="/books" element={<Navigate to="/course/books" replace />} />
+          <Route path="/course" element={<CourseHome />} />
+          <Route path="/course/concepts" element={<Concepts />} />
+          <Route path="/course/concepts/:chapter" element={<Chapter />} />
+          <Route path="/course/video" element={<ComingSoon id="video" />} />
+          <Route path="/course/test" element={<ComingSoon id="test" />} />
+          <Route path="/course/appendix" element={<ComingSoon id="appendix" />} />
+          <Route path="/course/books" element={<Books />} />
           <Route
             path="/explore"
             element={
@@ -62,6 +75,7 @@ const App = () => (
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
+    </LanguageProvider>
   </QueryClientProvider>
 );
 

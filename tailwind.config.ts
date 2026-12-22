@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ['Cinzel', 'serif'],
-        sans: ['Inter', 'sans-serif'],
+        serif: ['Cinzel', '"Noto Serif Devanagari"', 'serif'],
+        sans: ['Inter', '"Noto Sans Devanagari"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -104,5 +104,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config;
