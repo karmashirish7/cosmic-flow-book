@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Pause, Play } from 'lucide-react'
-import { SKY, Stars, Spin, polar } from '@/course/kit/svg'
+import { SKY, polar } from '@/course/kit/svg'
+import { Ball, EarthBall, MoonBall, StarField, SunDisc } from './bodies'
+import { useTicker } from './anim'
 import { BODIES, OUTER, type BodyInfo } from '@/course/data/planets'
 import { useLang, useT } from '@/i18n/language'
 import { cn } from '@/lib/utils'
@@ -10,42 +12,80 @@ const SUN = '#f5b83d'
 const EARTH = '#3b82c4'
 const MOON = '#c9c6bd'
 
+/** Travelling light: a bright pulse that crosses from (x1,y1) to (x2,y2) every `seconds`. */
+function LightPulse({ x1, y1, x2, y2, t, seconds, pause = 1 }: { x1: number; y1: number; x2: number; y2: number; t: number; seconds: number; pause?: number }) {
+  const k = (t % (seconds + pause)) / seconds
+  if (k > 1) return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe39a" strokeOpacity="0.15" strokeDasharray="2 4" />
+  const x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k
+  return (
+    <g>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ffe39a" strokeOpacity="0.15" strokeDasharray="2 4" />
+      <line x1={x1} y1={y1} x2={x} y2={y} stroke="#ffe39a" strokeOpacity="0.55" strokeWidth="1.5" />
+      <circle cx={x} cy={y} r="7" fill="#ffe39a" opacity="0.25" />
+      <circle cx={x} cy={y} r="3" fill="#fffbe6" />
+    </g>
+  )
+}
+
 /** Scroll scene: Earth alone → the Moon around it → both around the Sun. */
 export function SpaceScene({ step }: { step: number }) {
   const t = useT()
+  const reduce = useReducedMotion()
   const scene = Math.min(step, 2)
+  const [time, setTime] = useState(0)
+  useTicker(!reduce, dt => setTime(x => x + dt))
+
+  // Scene 1: the Moon goes round once every 16 s.
+  const moonA = 20 + time * 22.5
+  const [m1x, m1y] = polar(200, 200, 130, moonA)
+  const lightK = (time % 2.3) / 1.3
+  // Scene 2: one year in 24 s, the Moon round the Earth every 2 s.
+  const earthA = 200 + time * 15
+  const [ex, ey] = polar(200, 200, 140, earthA)
+  const [mx, my] = polar(ex, ey, 22, time * 180)
+
   return (
     <svg viewBox="0 0 400 400" className="h-full w-full rounded-2xl" role="img" aria-label={t('Earth, Moon and Sun', 'पृथ्वी, चन्द्रमा र सूर्य')}>
       <rect width="400" height="400" fill={SKY} />
-      <Stars />
+      <StarField />
       <AnimatePresence mode="wait">
         <motion.g key={scene} initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }}
           transition={{ duration: 0.6 }} style={{ originX: '200px', originY: '200px' }}>
           {scene === 0 && (
             <>
-              <circle cx="200" cy="200" r="70" fill={EARTH} />
-              <path d="M160 170 q20 -20 40 -5 q15 10 5 30 q-20 15 -35 0 z M215 215 q25 -5 30 15 q-10 20 -30 10 z" fill="#2f8f55" opacity="0.8" />
-              <text x="200" y="310" textAnchor="middle" fill="#fff" fontSize="16">{t('Earth', 'पृथ्वी')}</text>
+              <text x="392" y="40" textAnchor="end" fill={SUN} fontSize="12">{t('sunlight →', 'सूर्यको प्रकाश →')}</text>
+              <EarthBall cx={200} cy={190} r={86} light={10} spinSeconds={30} />
+              <text x="200" y="318" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="600">{t('Earth', 'पृथ्वी')}</text>
+              <text x="200" y="338" textAnchor="middle" fill="#fff" fillOpacity="0.65" fontSize="12">
+                {t('12,742 km across · turns once a day', '१२,७४२ कि.मि. व्यास · दिनमा एक फन्को')}
+              </text>
             </>
           )}
           {scene === 1 && (
             <>
-              <circle cx="200" cy="200" r="120" fill="none" stroke="#fff" strokeOpacity="0.2" strokeDasharray="4 6" />
-              <circle cx="200" cy="200" r="40" fill={EARTH} />
-              <Spin cx={200} cy={200} seconds={8}><circle cx="320" cy="200" r="11" fill={MOON} /></Spin>
-              <text x="200" y="352" textAnchor="middle" fill="#fff" fontSize="14">{t('384,400 km · light takes 1.3 seconds', '३,८४,४०० कि.मि. · प्रकाशलाई १.३ सेकेन्ड')}</text>
+              <circle cx="200" cy="200" r="130" fill="none" stroke="#fff" strokeOpacity="0.18" strokeDasharray="4 6" />
+              <EarthBall cx={200} cy={200} r={36} light={0} spinSeconds={6} />
+              <MoonBall cx={m1x} cy={m1y} r={10} light={0} />
+              {!reduce && <LightPulse x1={200} y1={200} x2={m1x} y2={m1y} t={time} seconds={1.3} />}
+              <text x="200" y="40" textAnchor="middle" fill="#ffe39a" fontSize="12">
+                {lightK <= 1 && !reduce
+                  ? t(`light on its way: ${(Math.min(1, lightK) * 1.3).toFixed(1)} s`, `प्रकाश बाटोमा: ${(Math.min(1, lightK) * 1.3).toFixed(1)} से.`)
+                  : t('light has arrived: 1.3 s', 'प्रकाश पुग्यो: १.३ से.')}
+              </text>
+              <text x="200" y="372" textAnchor="middle" fill="#fff" fontSize="14">{t('384,400 km · light takes 1.3 seconds', '३,८४,४०० कि.मि. · प्रकाशलाई १.३ सेकेन्ड')}</text>
+              <text x="200" y="390" textAnchor="middle" fill="#fff" fillOpacity="0.5" fontSize="10">{t('the pulse moves at the real speed of light', 'यो किरण प्रकाशकै वास्तविक गतिमा हिँड्छ')}</text>
             </>
           )}
           {scene === 2 && (
             <>
-              <circle cx="200" cy="200" r="140" fill="none" stroke="#fff" strokeOpacity="0.2" strokeDasharray="4 6" />
-              <circle cx="200" cy="200" r="46" fill={SUN} opacity="0.15" />
-              <circle cx="200" cy="200" r="34" fill={SUN} />
-              <Spin cx={200} cy={200} seconds={20}>
-                <circle cx="340" cy="200" r="11" fill={EARTH} />
-                <Spin cx={340} cy={200} seconds={4}><circle cx="361" cy="200" r="4" fill={MOON} /></Spin>
-              </Spin>
-              <text x="200" y="385" textAnchor="middle" fill="#fff" fontSize="14">{t('150 million km · light takes 8 min 20 s', '१५ करोड कि.मि. · प्रकाशलाई ८ मिनेट २० सेकेन्ड')}</text>
+              <circle cx="200" cy="200" r="140" fill="none" stroke="#fff" strokeOpacity="0.18" strokeDasharray="4 6" />
+              <SunDisc cx={200} cy={200} r={30} />
+              {!reduce && <LightPulse x1={200} y1={200} x2={ex} y2={ey} t={time} seconds={2.5} pause={0.8} />}
+              <circle cx={ex} cy={ey} r="22" fill="none" stroke="#fff" strokeOpacity="0.15" />
+              <EarthBall cx={ex} cy={ey} r={11} light={earthA + 180} spinSeconds={3} />
+              <MoonBall cx={mx} cy={my} r={4} light={earthA + 180} />
+              <text x="200" y="372" textAnchor="middle" fill="#fff" fontSize="14">{t('150 million km · light takes 8 min 20 s', '१५ करोड कि.मि. · प्रकाशलाई ८ मिनेट २० सेकेन्ड')}</text>
+              <text x="200" y="390" textAnchor="middle" fill="#fff" fillOpacity="0.5" fontSize="10">{t('the pulse here is sped up 200 times', 'यहाँ किरणलाई २०० गुणा छिटो देखाइएको छ')}</text>
             </>
           )}
         </motion.g>
@@ -126,39 +166,76 @@ export function SolarSystemExplorer() {
   const [ex, ey] = pos(earth)
   const [mx, my] = polar(ex, ey, 13, (days / 27.32) * 360)
 
-  const Dot = ({ b, x, y, r }: { b: BodyInfo; x: number; y: number; r: number }) => (
-    <g onClick={() => setSel(b.id)} style={{ cursor: 'pointer' }} role="button" aria-label={b.name[lang]}>
-      <circle cx={x} cy={y} r={r + 8} fill="transparent" />
-      {sel === b.id && <circle cx={x} cy={y} r={r + 5} fill="none" stroke="#fff" strokeWidth="1.5" />}
-      <circle cx={x} cy={y} r={r} fill={b.color} />
+  const sizeOf = (id: BodyInfo['id']) => (id === 'ju' ? 9 : id === 'sa' ? 7.5 : id === 'ea' || id === 've' ? 5 : 4)
+  const dot = ({ b, x, y, r, light }: { b: BodyInfo; x: number; y: number; r: number; light: number }) => (
+    <g key={b.id} onClick={() => setSel(b.id)} style={{ cursor: 'pointer' }} role="button" aria-label={b.name[lang]}>
+      <circle cx={x} cy={y} r={r + 9} fill="transparent" />
+      {sel === b.id && (
+        <circle cx={x} cy={y} r={r + 5} fill="none" stroke="#fff" strokeWidth="1.5">
+          {!reduce && <animate attributeName="r" values={`${r + 4};${r + 8};${r + 4}`} dur="1.6s" repeatCount="indefinite" />}
+          {!reduce && <animate attributeName="stroke-opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite" />}
+        </circle>
+      )}
+      {b.id === 'ea' ? <EarthBall cx={x} cy={y} r={r} light={light} spinSeconds={2} />
+        : b.id === 'mo' ? <MoonBall cx={x} cy={y} r={r} light={light} />
+          : <Ball cx={x} cy={y} r={r} color={b.color} light={light} />}
     </g>
   )
+  const planets = BODIES.filter(b => b.id !== 'su' && b.id !== 'mo')
+  // Asteroid belt between Mars and Jupiter: about 2.2–3.2 AU, one lap in about 4.6 years.
+  const belt = Array.from({ length: 140 }, (_, i) => {
+    const h = (k: number) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v) }
+    const au = 2.2 + h(12.9898)
+    const a = h(78.233) * 360 + (days / (365.25 * Math.pow(au, 1.5))) * 360
+    return polar(200, 200, orbitR(au), a)
+  })
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <div>
         <svg viewBox="0 0 400 400" className="w-full rounded-xl" role="img" aria-label={t('The solar system from above', 'माथिबाट सौर्यमण्डल')}>
           <rect width="400" height="400" fill={SKY} />
-          <Stars opacity={0.35} />
-          {BODIES.filter(b => b.id !== 'su' && b.id !== 'mo').map(b => (
-            <circle key={b.id} cx="200" cy="200" r={orbitR(b.au)} fill="none" stroke="#fff" strokeOpacity={sel === b.id ? 0.45 : 0.12} />
+          <StarField n={110} seed={3} />
+          {planets.map(b => (
+            <circle key={b.id} cx="200" cy="200" r={orbitR(b.au)} fill="none" stroke={sel === b.id ? b.color : '#fff'}
+              strokeOpacity={sel === b.id ? 0.7 : 0.12} strokeWidth={sel === b.id ? 1.5 : 1} />
           ))}
-          <circle cx="200" cy="200" r="22" fill={SUN} opacity="0.2" />
-          <Dot b={BODIES[0]} x={200} y={200} r={14} />
-          {BODIES.filter(b => b.id !== 'su' && b.id !== 'mo').map(b => {
+          {belt.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 4 ? 0.6 : 1} fill="#b9a98f" opacity="0.55" />)}
+          {/* A short fading trail behind each planet shows which way it travels. */}
+          {planets.map(b => {
+            const a = (START[b.id] ?? 0) + (days / b.orbitDays) * 360
+            const R = orbitR(b.au)
+            // As long as the distance covered in the last second, so slow planets have short tails.
+            const tr = Math.min(60, Math.max(1, (SPEEDS[speed].days / b.orbitDays) * 360)) / 6
+            return [0, 1, 2, 3, 4, 5].map(k => {
+              const [x1, y1] = polar(200, 200, R, a - k * tr), [x2, y2] = polar(200, 200, R, a - (k + 1) * tr)
+              return <line key={b.id + k} x1={x1} y1={y1} x2={x2} y2={y2} stroke={b.color} strokeWidth="2" strokeLinecap="round" strokeOpacity={0.5 - k * 0.08} />
+            })
+          })}
+          <g onClick={() => setSel('su')} style={{ cursor: 'pointer' }} role="button" aria-label={BODIES[0].name[lang]}>
+            <SunDisc cx={200} cy={200} r={15} />
+            {sel === 'su' && <circle cx="200" cy="200" r="21" fill="none" stroke="#fff" strokeWidth="1.5" />}
+          </g>
+          {planets.map(b => {
             const [x, y] = pos(b)
+            const r = sizeOf(b.id)
+            const toSun = (Math.atan2(-(200 - y), 200 - x) * 180) / Math.PI
             return (
               <g key={b.id}>
-                {b.id === 'sa' && <ellipse cx={x} cy={y} rx="12" ry="3" fill="none" stroke="#c8b98a" strokeWidth="1.5" />}
-                <Dot b={b} x={x} y={y} r={b.id === 'ju' ? 8 : b.id === 'sa' ? 7 : 4.5} />
+                {b.id === 'sa' && <ellipse cx={x} cy={y} rx="15" ry="4" fill="none" stroke="#d8c99a" strokeWidth="2" opacity="0.85" transform={`rotate(-18 ${x} ${y})`} />}
+                {dot({ b, x, y, r, light: toSun })}
+                {b.id === 'sa' && <path d={`M${x - 14} ${y + 1} A15 4 0 0 0 ${x + 14} ${y - 1}`} fill="none" stroke="#d8c99a" strokeWidth="2" opacity="0.85" transform={`rotate(-18 ${x} ${y})`} />}
+                <text x={x} y={y + r + 11} textAnchor="middle" fill="#fff" fillOpacity={sel === b.id ? 0.95 : 0.5} fontSize="8.5">{b.name[lang].split(' (')[0]}</text>
               </g>
             )
           })}
-          <Dot b={BODIES[1]} x={mx} y={my} r={2.5} />
+          <circle cx={ex} cy={ey} r="13" fill="none" stroke="#fff" strokeOpacity="0.15" />
+          {dot({ b: BODIES[1], x: mx, y: my, r: 2.5, light: (Math.atan2(-(200 - my), 200 - mx) * 180) / Math.PI })}
           <text x="10" y="390" fill="#fff" fillOpacity="0.6" fontSize="11">
             {t(`${Math.floor(days)} days · ${(days / 365.25).toFixed(1)} Earth years`, `${Math.floor(days)} दिन · ${(days / 365.25).toFixed(1)} पृथ्वी वर्ष`)}
           </text>
           <text x="390" y="390" textAnchor="end" fill="#fff" fillOpacity="0.4" fontSize="10">{t('Distances not to scale', 'दूरी स्केलमा छैन')}</text>
+          <text x="10" y="18" fill="#b9a98f" fillOpacity="0.7" fontSize="9">{t('dots between Mars and Jupiter: the asteroid belt', 'मंगल र बृहस्पतिबीचका थोप्ला: क्षुद्रग्रह पेटी')}</text>
         </svg>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? t('Pause', 'रोक्नुहोस्') : t('Play', 'चलाउनुहोस्')}

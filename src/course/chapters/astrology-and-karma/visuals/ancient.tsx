@@ -167,12 +167,28 @@ export function AncientSky({ step }: { step: number }) {
         <circle cx="120" cy="178" r="5" fill="#e9eef5" />
         <circle cx="262" cy="166" r="3.5" fill="#e2553f" />
         <circle cx="318" cy="200" r="4" fill="#e8c547" />
-        {[[110, t('Mid-summer', 'उत्तरायणको अन्त')], [200, t('Equinox: due east', 'विषुव: ठीक पूर्व')], [290, t('Mid-winter', 'दक्षिणायनको अन्त')]].map(([x, label]) => (
-          <g key={x as number}>
-            <line x1="200" y1="356" x2={x as number} y2="300" stroke="#fff" strokeOpacity="0.35" strokeDasharray="3 4" />
-            <text x={x as number} y="290" textAnchor="middle" fontSize="9" fill="#fff">{label as string}</text>
+        {([
+          [110, t('Summer solstice', 'ग्रीष्म अयनान्त'), t('≈ 21 June · Asar', '≈ असार ७ (२१ जुन)')],
+          [200, t('Equinox: due east', 'विषुव: ठीक पूर्व'), t('March & September', 'चैत र असोज')],
+          [290, t('Winter solstice', 'शीत अयनान्त'), t('≈ 21 Dec · Poush', '≈ पुस ६ (२१ डिसेम्बर)')],
+        ] as [number, string, string][]).map(([x, label, date]) => (
+          <g key={x}>
+            <line x1="200" y1="356" x2={x} y2="300" stroke="#fff" strokeOpacity="0.35" strokeDasharray="3 4" />
+            <text x={x} y="270" textAnchor="middle" fontSize="9" fontWeight="600" fill="#fff">{label}</text>
+            <text x={x} y="281" textAnchor="middle" fontSize="8" fill="#fff" fillOpacity="0.75">{date}</text>
           </g>
         ))}
+        {/* Which half of the year it is: south first, then back north */}
+        <g fontSize="12" fontWeight="700" textAnchor="middle">
+          <text x="200" y="248" fill="#ffd36b" opacity={reduce ? 0 : 1}>
+            {t('Dakshinayan: moving south →', 'दक्षिणायन: दक्षिणतिर →')}
+            {!reduce && <animate attributeName="opacity" values="1;0" keyTimes="0;0.5" calcMode="discrete" dur="8s" repeatCount="indefinite" />}
+          </text>
+          <text x="200" y="248" fill="#bfe3ff" opacity="0">
+            {t('← Uttarayan: moving north', '← उत्तरायण: उत्तरतिर')}
+            {!reduce && <animate attributeName="opacity" values="0;1" keyTimes="0;0.5" calcMode="discrete" dur="8s" repeatCount="indefinite" />}
+          </text>
+        </g>
         <circle cy="304" r="14" fill="#ffd36b">
           {!reduce
             ? <animate attributeName="cx" values="110;200;290;200;110" keyTimes="0;0.25;0.5;0.75;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" />

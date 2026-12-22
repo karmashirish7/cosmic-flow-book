@@ -1,13 +1,15 @@
-import { BookOpen, Landmark, ScrollText, Sun, Compass, HeartHandshake, Sparkles, CalendarHeart, Infinity as InSync, Footprints, Calculator, Telescope, Waves, Orbit } from 'lucide-react'
+import { BookOpen, Eye, Hourglass, Landmark, Layers, ScrollText, Shapes, Sun, Compass, HeartHandshake, Sparkles, CalendarHeart, Infinity as InSync, Footprints, Calculator, Telescope, Waves, Orbit } from 'lucide-react'
 import { Topic, Prose, KeyIdea, Figure, Scrolly } from '@/course/kit'
-import { Tr, useT } from '@/i18n/language'
-import { Points, SubHeading, TwoSides } from '@/course/kit'
+import { Link } from 'react-router-dom'
+import { Tr, useLang, useT } from '@/i18n/language'
+import { Points, Reveal, SubHeading, TwoSides } from '@/course/kit'
 import { SkyToChart, Branches } from './visuals/sky'
 import { HistoryTimeline } from './visuals/history'
 import { AncientSky } from './visuals/ancient'
+import { SunPaths } from './visuals/sunpath'
 import { MoonTides } from './visuals/science'
 import { GrahaSenses, RadioReceiver } from './visuals/grahas'
-import { SameYogaDifferentLives } from './visuals/context'
+import { ContextCases, SameYogaDifferentLives } from './visuals/context'
 
 // ─── 1. What is astrology? ───────────────────────────────────────────────────
 
@@ -154,8 +156,8 @@ export function History() {
             en={<p><strong>Fixed stars and wanderers.</strong> Watching long enough, they saw that almost every star keeps its place: the same shapes rise every night, in the same order, season after season. But a few bright lights do not. They drift slowly through the star groups, speed up, slow down, and sometimes even loop backwards. These moving lights, together with the Sun and the Moon, became the <strong>grahas</strong>, "those that seize" our attention, and later our lives.</p>}
             ne={<p><strong>स्थिर तारा र डुल्ने ज्योति।</strong> लामो समय हेर्दै जाँदा उनीहरूले देखे: लगभग हरेक तारा आफ्नै ठाउँमा रहन्छ, उही आकृति हरेक रात, उही क्रममा, ऋतुपछि ऋतु उदाउँछन्। तर केही चम्किला ज्योति त्यसो गर्दैनन्। तिनीहरू तारासमूहबीच बिस्तारै सर्छन्, कहिले छिटो, कहिले ढिलो, कहिले त पछाडि फर्केर घेरो नै बनाउँछन्। यिनै डुल्ने ज्योति, सूर्य र चन्द्रमासहित, <strong>ग्रह</strong> बने: हाम्रो ध्यान, र पछि जीवन "समात्ने"।</p>} />,
           <Tr key="2"
-            en={<p><strong>The Sun’s path.</strong> They watched where the Sun came up. Through the year its rising point walks north along the horizon until mid-summer, stops, turns, and walks south until mid-winter. People set up stones to mark those turning points: the first calendars. Against the stars, too, the Sun follows one fixed road, the <strong>ecliptic</strong>, and the Moon and all the grahas travel along that same road. That belt of sky became the twelve rashis and twenty-seven nakshatras.</p>}
-            ne={<p><strong>सूर्यको बाटो।</strong> उनीहरूले सूर्य कहाँबाट उदाउँछ भनेर हेरे। वर्षभरि सूर्योदयको ठाउँ क्षितिजमा उत्तरतिर सर्दै ग्रीष्मको बीचसम्म पुग्छ, रोकिन्छ, फर्कन्छ, र जाडोको बीचसम्म दक्षिणतिर सर्छ। ती मोड चिनाउन मानिसले ढुंगा गाडे: यिनै पहिला पात्रो थिए। ताराहरूबीच पनि सूर्य एउटै निश्चित बाटो, <strong>क्रान्तिवृत्त</strong>, हिँड्छ, र चन्द्रमा तथा सबै ग्रह त्यही बाटोमा हिँड्छन्। आकाशको त्यही पट्टी बाह्र राशि र सत्ताइस नक्षत्र बन्यो।</p>} />,
+            en={<p><strong>The Sun’s path.</strong> They watched where the Sun came up. From mid-winter its rising point walks north along the horizon until mid-summer, stops, turns, and walks south again until mid-winter. The northward half of the year is <strong>Uttarayan</strong>, the southward half <strong>Dakshinayan</strong>. People set up stones to mark those turning points: the first calendars. Against the stars, too, the Sun follows one fixed road, the <strong>ecliptic</strong>, and the Moon and all the grahas travel along that same road. That belt of sky became the twelve rashis and twenty-seven nakshatras.</p>}
+            ne={<p><strong>सूर्यको बाटो।</strong> उनीहरूले सूर्य कहाँबाट उदाउँछ भनेर हेरे। जाडोको बीचदेखि सूर्योदयको ठाउँ क्षितिजमा उत्तरतिर सर्दै ग्रीष्मको बीचसम्म पुग्छ, रोकिन्छ, फर्कन्छ, र फेरि जाडोको बीचसम्म दक्षिणतिर सर्छ। उत्तरतिर सर्ने आधा वर्ष <strong>उत्तरायण</strong> र दक्षिणतिर सर्ने आधा वर्ष <strong>दक्षिणायन</strong> हो। ती मोड चिनाउन मानिसले ढुंगा गाडे: यिनै पहिला पात्रो थिए। ताराहरूबीच पनि सूर्य एउटै निश्चित बाटो, <strong>क्रान्तिवृत्त</strong>, हिँड्छ, र चन्द्रमा तथा सबै ग्रह त्यही बाटोमा हिँड्छन्। आकाशको त्यही पट्टी बाह्र राशि र सत्ताइस नक्षत्र बन्यो।</p>} />,
           <Tr key="3"
             en={<p><strong>Thousands of years of data.</strong> The watching did not stop with one lifetime. Teachers passed it to students, by memory and later in writing: what the sky looked like each year, and what happened on Earth that year. A great eclipse, and the king died. Jupiter bright at the start of the year, and the harvest was rich. A comet, and sickness spread. A harsh Saturn, and the rains failed. Generation after generation, the record grew.</p>}
             ne={<p><strong>हजारौं वर्षको तथ्याङ्क।</strong> यो हेराइ एक जीवनमै रोकिएन। गुरुले शिष्यलाई, पहिले कण्ठ र पछि लेखेर, सुम्पिए: हरेक वर्ष आकाश कस्तो थियो, र त्यो वर्ष धर्तीमा के भयो। ठूलो ग्रहण लाग्यो, राजा बिते। वर्षको सुरुमा गुरु बलियो थियो, बाली राम्रो भयो। धूमकेतु देखियो, रोग फैलियो। शनि कठोर थियो, वर्षा भएन। पुस्तौंपुस्तासम्म अभिलेख बढ्दै गयो।</p>} />,
@@ -168,6 +170,37 @@ export function History() {
         ]}
         visual={step => <AncientSky step={step} />}
       />
+
+      <SubHeading>{t('Uttarayan and Dakshinayan', 'उत्तरायण र दक्षिणायन')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<p>Those two halves of the Sun’s year are still at the heart of the Nepali calendar. Jyotish counts them from the Sun’s entry into a rashi (a sankranti):</p>}
+          ne={<p>सूर्यको वर्षका ती दुई आधा भाग आज पनि नेपाली पात्रोको मुटुमा छन्। ज्योतिषले तिनलाई सूर्य राशिमा प्रवेश गर्ने क्षण (संक्रान्ति) बाट गन्छ:</p>}
+        />
+      </Prose>
+      <Ayanas />
+      <Figure caption={t('Stand in Kathmandu at dawn and face east, as the old sky-watchers did. Pick a month or play the year. In Uttarayan the sunrise point walks north (left), towards the mountains, and the Sun climbs steeply and stays up longer. In Dakshinayan it walks south (right) and the Sun climbs at a lower slant, for a shorter day. The dots on the horizon are the twelve monthly sunrise points; the dashed lines are the paths at the two turning points and at the equinox.',
+        'काठमाडौंमा बिहान पूर्वतिर फर्केर उभिनुहोस्, जसरी पुराना आकाश-अवलोकनकर्ताहरू उभिन्थे। महिना छान्नुहोस् वा वर्ष चलाउनुहोस्। उत्तरायणमा सूर्योदयको ठाउँ उत्तरतिर (बायाँ), हिमालतिर सर्छ र सूर्य ठाडो चढ्छ, लामो समय आकाशमा रहन्छ। दक्षिणायनमा यो दक्षिणतिर (दायाँ) सर्छ र सूर्य होचो ढल्केर चढ्छ, दिन छोटो हुन्छ। क्षितिजका थोप्लाहरू बाह्र महिनाका सूर्योदयका ठाउँ हुन्; टुक्रे रेखाहरू दुई मोड र विषुवका बाटो हुन्।')}>
+        <SunPaths />
+      </Figure>
+      <SubHeading>{t('Why does the sunrise walk?', 'सूर्योदयको ठाउँ किन सर्छ?')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<>
+            <p>The Sun is not really wandering. The Earth’s axis is <strong>tilted about 23.4°</strong> and always points the same way in space. As the Earth goes round the Sun, the northern half leans towards the Sun around Asar and away from it around Poush. Seen from the ground, that lean is the Sun’s walk north (Uttarayan) and south (Dakshinayan), and the longer and shorter days that come with it.</p>
+            <p>The axis also <strong>wobbles</strong>, very slowly, like a spinning top, once in about 25,800 years. Because of it, the astronomical solstices now fall about three weeks before these sankrantis (around 21 December and 21 June), and the gap keeps growing by about a day every 72 years. Jyotish measures this gap as the <em>ayanamsha</em>; the traditional calendar keeps to the sankrantis.</p>
+          </>}
+          ne={<>
+            <p>सूर्य साँच्चै भौंतारिएको होइन। पृथ्वीको अक्ष <strong>करिब २३.४° झुकेको</strong> छ र अन्तरिक्षमा सधैं एउटै दिशा देखाउँछ। पृथ्वीले सूर्यको परिक्रमा गर्दा असारतिर उत्तरी भाग सूर्यतिर ढल्कन्छ र पुसतिर सूर्यबाट पर। जमिनबाट हेर्दा त्यही ढल्काइ सूर्यको उत्तरतिर (उत्तरायण) र दक्षिणतिर (दक्षिणायन) को यात्रा, र त्यसैसँग आउने लामा र छोटा दिन हो।</p>
+            <p>अक्ष लट्टुजस्तै धेरै बिस्तारै <strong>डगमगाउँछ</strong> पनि, करिब २५,८०० वर्षमा एक फन्को। यसैले खगोलीय अयनान्त अहिले यी संक्रान्तिभन्दा करिब तीन हप्ता अघि (२१ डिसेम्बर र २१ जुनतिर) पर्छन्, र यो फरक हरेक ७२ वर्षमा करिब एक दिन बढ्दै जान्छ। ज्योतिषले यो फरकलाई <em>अयनांश</em> भनेर नाप्छ; परम्परागत पात्रो संक्रान्तिमै चल्छ।</p>
+          </>}
+        />
+        <p className="text-sm">
+          <Link to="/course/concepts/cosmos#axis" className="font-medium text-primary underline underline-offset-4">
+            {t('See the tilt and the wobble in motion in Chapter 2, Cosmos →', 'अध्याय २, ब्रह्माण्डमा झुकाव र डगमगाइ चलेको हेर्नुहोस् →')}
+          </Link>
+        </p>
+      </Prose>
 
       <SubHeading>{t('The same story all over the world', 'संसारभर उस्तै कथा')}</SubHeading>
       <Points items={[
@@ -203,9 +236,13 @@ export function History() {
       </KeyIdea>
 
       <SubHeading>{t('From the Vedas to today', 'वेददेखि आजसम्म')}</SubHeading>
-      <Figure caption={t('Tap a point on the line, or use the arrows. Dates for the oldest periods are traditional or approximate.', 'रेखाको बिन्दु थिच्नुहोस् वा तीर प्रयोग गर्नुहोस्। सबैभन्दा पुराना कालका मिति परम्परागत वा अनुमानित हुन्।')}>
-        <HistoryTimeline />
-      </Figure>
+      <Prose>
+        <Tr
+          en={<p>Once the patterns were written down, Jyotish became a shastra with teachers, texts and schools. Here is how it grew, period by period. Dates for the oldest periods are traditional or approximate, and scholars still debate them.</p>}
+          ne={<p>ढाँचाहरू लेखिएपछि ज्योतिष गुरु, ग्रन्थ र परम्परासहितको शास्त्र बन्यो। यो कसरी कालक्रमअनुसार विकसित भयो, हेरौं। सबैभन्दा पुराना कालका मिति परम्परागत वा अनुमानित हुन्, र विद्वान्हरू अझै तिनमा छलफल गर्छन्।</p>}
+        />
+      </Prose>
+      <HistoryTimeline />
     </Topic>
   )
 }
@@ -225,9 +262,9 @@ export function Science() {
       <Points items={[
         {
           Icon: Calculator,
-          title: t('Exact mathematics', 'ठ्याक्कै गणित'),
-          body: t('Texts like the Surya Siddhanta give methods to work out when, and from where, an eclipse will be seen. Panchang-makers in Nepal still predict eclipses to the minute.',
-            'सूर्य सिद्धान्त जस्ता ग्रन्थले ग्रहण कहिले र कहाँबाट देखिन्छ भनेर निकाल्ने विधि दिन्छन्। नेपालका पञ्चाङ्गकारहरू आज पनि मिनेटसम्म ग्रहणको पूर्वानुमान गर्छन्।'),
+          title: t('Exact mathematics, checked against the sky', 'आकाशसँग भिडाइएको ठ्याक्कै गणित'),
+          body: t('Texts like the Surya Siddhanta give methods to work out when, and from where, an eclipse will be seen. But over very long periods, tiny roundings in its numbers add up, so its positions drift slightly from the real sky. That is why panchang-makers today, in Nepal too, also use Drik Siddhanta ("what the eye sees"): positions that are not only calculated but confirmed by direct observation (pratyaksha pramana), with observatories and planetarium tools. With it, eclipses are predicted to the minute.',
+            'सूर्य सिद्धान्त जस्ता ग्रन्थले ग्रहण कहिले र कहाँबाट देखिन्छ भनेर निकाल्ने विधि दिन्छन्। तर धेरै लामो समयमा यसका अंकमा भएका सानातिना राउन्डिङ (अंक पूर्णाङ्कन) जम्मा हुँदै जान्छन्, र यसले देखाउने स्थिति वास्तविक आकाशभन्दा अलिकति फरक पर्छ। त्यसैले आज नेपालसहित पञ्चाङ्गकारहरूले दृक् सिद्धान्त ("आँखाले देखिने") पनि प्रयोग गर्छन्: गणना मात्र होइन, वेधशाला र प्लानेटेरियमका साधनबाट प्रत्यक्ष प्रमाणले पुष्टि गरिएको स्थिति। यसबाट ग्रहणको पूर्वानुमान मिनेटसम्म ठ्याक्कै हुन्छ।'),
         },
         {
           Icon: Telescope,
@@ -318,6 +355,46 @@ export function PlanetsAndUs() {
       <Figure caption={t('Pick a station and move the slider.', 'स्टेशन छान्नुहोस् र स्लाइडर सार्नुहोस्।')}>
         <RadioReceiver />
       </Figure>
+
+      <SubHeading>{t('Why not Uranus and Neptune?', 'अरुण (युरेनस) र वरुण (नेप्च्युन) किन होइन?')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<>
+            <p>It is not that the tradition never knew of them. Before the Kurukshetra war, the Mahabharata lists strange omens in the sky, among them a <strong>Shveta</strong> (white) graha and a <strong>Shyama</strong> (dark) graha, which some scholars read as Uranus and Neptune. Both also have Sanskrit names: Uranus is called <strong>Arun</strong> or <strong>Prajapati</strong> (also Harshal, after William Herschel, who found it with a telescope in 1781), and Neptune is called <strong>Varun</strong>.</p>
+            <p>Even so, the classical system of Parashara counts only nine grahas, and leaves these two out on purpose. There are four reasons.</p>
+          </>}
+          ne={<>
+            <p>परम्परालाई यिनको बारेमा थाहै थिएन भन्ने होइन। कुरुक्षेत्र युद्धअघि महाभारतले आकाशका अनौठा अपशकुन गनाउँछ, जसमा एउटा <strong>श्वेत</strong> (सेतो) ग्रह र एउटा <strong>श्याम</strong> (कालो) ग्रह पनि छन्, जसलाई केही विद्वान् युरेनस र नेप्च्युन ठान्छन्। दुवैका संस्कृत नाम पनि छन्: युरेनसलाई <strong>अरुण</strong> वा <strong>प्रजापति</strong> (दूरबीनबाट सन् १७८१ मा पत्ता लगाउने विलियम हर्सेलको नामबाट हर्षल पनि), र नेप्च्युनलाई <strong>वरुण</strong> भनिन्छ।</p>
+            <p>तैपनि पराशरको शास्त्रीय पद्धतिले नौ ग्रह मात्र गन्छ, र यी दुईलाई जानीजानी छोड्छ। यसका चार कारण छन्।</p>
+          </>}
+        />
+      </Prose>
+      <Points items={[
+        {
+          Icon: Eye,
+          title: t('Jyotish works with what touches us visibly', 'ज्योतिष प्रत्यक्ष देखिने प्रभावमा आधारित छ'),
+          body: t('The seven grahas are lights everyone can see, and Rahu and Ketu show themselves in every eclipse. Uranus sits at the very edge of what the sharpest eye can catch on the darkest night, and Neptune can never be seen without a telescope. The rishis built the system on what is pratyaksha, directly experienced.',
+            'सात ग्रह सबैले देख्ने ज्योति हुन्, र राहु-केतु हरेक ग्रहणमा आफूलाई देखाउँछन्। अरुण सबैभन्दा अँध्यारो रातमा सबैभन्दा तीखो आँखाले मुस्किलले देख्ने सीमामा छ, र वरुण दूरबीनबिना कहिल्यै देखिँदैन। ऋषिहरूले पद्धतिलाई प्रत्यक्ष अनुभव हुने कुरामा उभ्याए।'),
+        },
+        {
+          Icon: Shapes,
+          title: t('The nine already make a complete system', 'नौ ग्रहले नै पूर्ण पद्धति बनाउँछन्'),
+          body: t('Seven grahas rule the twelve rashis (the Sun and Moon one each, the five planets two each) and the seven weekdays. The 27 nakshatras are ruled by the nine in three rounds, and the 120 years of the Vimshottari dasha are shared among exactly nine. Add two more and this balance breaks.',
+            'सात ग्रहले बाह्र राशि (सूर्य र चन्द्रले एक-एक, पाँच ग्रहले दुई-दुई) र सात वारको स्वामित्व लिन्छन्। २७ नक्षत्रका स्वामी नौ ग्रह तीन फन्कोमा हुन्, र विंशोत्तरी दशाका १२० वर्ष ठीक नौ ग्रहमा बाँडिएका छन्। अरू दुई थप्दा यो सन्तुलन भत्किन्छ।'),
+        },
+        {
+          Icon: Hourglass,
+          title: t('Too slow to tell one life from another', 'एक जीवनलाई अर्कोबाट छुट्याउन अति ढिला'),
+          body: t('Uranus takes 84 years to go round the zodiac and stays about 7 years in each rashi; Neptune takes 165 years and stays about 14. Everyone born in those years shares the same placement, so they speak about whole generations, the business of Samhita, rather than about you.',
+            'अरुणलाई राशिचक्र घुम्न ८४ वर्ष लाग्छ र हरेक राशिमा करिब ७ वर्ष बस्छ; वरुणलाई १६५ वर्ष लाग्छ र करिब १४ वर्ष बस्छ। ती वर्षमा जन्मेका सबैको स्थिति उस्तै हुन्छ, त्यसैले यिनले तपाईंको होइन, सिङ्गो पुस्ताको कुरा बताउँछन्, जुन संहिताको विषय हो।'),
+        },
+        {
+          Icon: Layers,
+          title: t('Their work is already done by Rahu and Ketu', 'तिनको काम राहु-केतुले नै गर्छन्'),
+          body: t('What modern astrologers give to Uranus (the sudden, the unusual, the foreign, the break from tradition) and to Neptune (dreams, illusion, dissolving, the spiritual) Jyotish already reads through Rahu and Ketu. Some modern Vedic astrologers still glance at Uranus and Neptune as extra signs, but the classical texts do not need them.',
+            'आधुनिक ज्योतिषीले युरेनसलाई दिने गुण (अचानक, असामान्य, विदेशी, परम्पराबाट विच्छेद) र नेप्च्युनलाई दिने गुण (सपना, भ्रम, विलय, आध्यात्मिकता) ज्योतिषले राहु र केतुबाटै हेर्छ। केही आधुनिक वैदिक ज्योतिषीले अरुण र वरुणलाई थप संकेतका रूपमा हेर्छन्, तर शास्त्रीय ग्रन्थलाई यिनको आवश्यकता पर्दैन।'),
+        },
+      ]} />
     </Topic>
   )
 }
@@ -331,35 +408,125 @@ export function DeshKaalPatra() {
       <Prose>
         <Tr
           en={<>
-            <p>The classical teachers give one firm warning: <strong>never predict from the chart alone.</strong> Every reading must weigh five things.</p>
+            <p>In Nepali we say <em>desh, kaal, paristhiti herera</em>: judge by the place, the time and the situation. Jyotish has the same rule, and the classical teachers give it as a firm warning: <strong>never predict from the chart alone.</strong></p>
+            <p>Think of a weather forecast: “heavy rain tomorrow.” For a farmer in the Terai planting paddy in Asar, it is a blessing. For a family with a wedding in the courtyard, it is a worry. In the hills it is a landslide warning; high in Mustang it may fall as snow. The forecast is the same; what it means depends on <strong>where</strong> (desh), <strong>when</strong> (kaal) and <strong>for whom</strong> (patra). A chart is a forecast of the same kind. Every reading must weigh five things.</p>
             <ul>
-              <li><strong>Desh</strong> (place): the same planets give different results in different places. Someone raised in the desert and someone raised in the Himalaya face different chances and challenges, and their culture shapes what they can do.</li>
-              <li><strong>Kaal</strong> (time): professions, technology and values change from age to age, so a yoga must be translated for its era. Old texts promise "many cattle" as a sign of wealth; in a farming age that was riches, today it may mean property, savings or a thriving business.</li>
-              <li><strong>Paristhiti</strong> (circumstances): family, money, schooling and health shape how a chart unfolds. So do disasters, pandemics and wars, which can change everyone’s results at once.</li>
-              <li><strong>Patra</strong> (the person): each person has their own temperament, body, mind and samskaras. A creative yoga may make a musician of one person and an inventive engineer of another, depending on where their interest lies.</li>
+              <li><strong>Desh</strong> (place): the same planets give different results in different places. Someone raised in the desert and someone raised in the Himalaya face different chances and challenges, and their culture shapes what they can do. Divorce or a second marriage is a huge matter in Nepal and India, but an ordinary one in the USA. Remedies must also suit the land: letting things flow in a river is a common remedy in Nepal, but illegal in many countries.</li>
+              <li><strong>Kaal</strong> (time): professions, technology and values change from age to age, so a yoga must be translated for its era. Raja Yoga meant one thing in the age of kings and means another in today’s democracy. The time of the whole world counts too: during corona, even people with a strong Raja Yoga could not see it manifest, because the kaal was against it. And a completely old-style remedy cannot simply be handed out in today’s world.</li>
+              <li><strong>Paristhiti</strong> (circumstances): family, money, schooling and health shape how a chart unfolds: a child born into a rich family and one born into a poor family do not get the same chances. So do disasters, pandemics and wars, which can change everyone’s results at once.</li>
+              <li><strong>Patra</strong> (the person): each person has their own temperament, body, mind and samskaras. A creative yoga may make a musician of one person and an inventive engineer of another, depending on where their interest lies. Beliefs matter too: someone who does not believe in religion cannot be given a remedy like visiting a temple; they need an alternative.</li>
               <li><strong>Purushartha</strong> (effort): the most important of all. Jyotish shows possibilities; effort decides how much of them comes true. A good dasha wasted in idleness gives little; a hard dasha met with determination can be crossed.</li>
             </ul>
           </>}
           ne={<>
-            <p>शास्त्रीय आचार्यहरूको एउटा कडा चेतावनी छ: <strong>कुण्डली मात्र हेरेर कहिल्यै फलादेश नगर्नु।</strong> हरेक फलादेशमा पाँच कुरा तौलिनुपर्छ।</p>
+            <p>नेपालीमा हामी भन्छौं <em>देश, काल, परिस्थिति हेरेर</em>: ठाउँ, समय र अवस्था हेरेर निर्णय गर्नु। ज्योतिषको नियम पनि यही हो, र शास्त्रीय आचार्यहरूले यसलाई कडा चेतावनीका रूपमा दिन्छन्: <strong>कुण्डली मात्र हेरेर कहिल्यै फलादेश नगर्नु।</strong></p>
+            <p>मौसम पूर्वानुमान सम्झनुहोस्: “भोलि भारी वर्षा।” असारमा धान रोप्दै गरेका तराईका किसानका लागि यो वरदान हो। आँगनमा विवाह भएको परिवारका लागि चिन्ता। पहाडमा पहिरोको चेतावनी; माथि मुस्ताङमा हिउँ पनि पर्न सक्छ। पूर्वानुमान उही; त्यसको अर्थ <strong>कहाँ</strong> (देश), <strong>कहिले</strong> (काल) र <strong>कसका लागि</strong> (पात्र) मा भर पर्छ। कुण्डली पनि यस्तै पूर्वानुमान हो। हरेक फलादेशमा पाँच कुरा तौलिनुपर्छ।</p>
             <ul>
-              <li><strong>देश</strong> (स्थान): उही ग्रहले फरक ठाउँमा फरक फल दिन्छ। मरुभूमिमा हुर्केको र हिमालमा हुर्केको व्यक्तिका अवसर र चुनौती फरक हुन्छन्, र संस्कृतिले उसले गर्न सक्ने कुरालाई आकार दिन्छ।</li>
-              <li><strong>काल</strong> (समय): युगअनुसार पेशा, प्रविधि र मूल्यमान्यता बदलिन्छन्, त्यसैले योगलाई आफ्नो युगअनुसार अनुवाद गर्नुपर्छ। पुराना ग्रन्थमा धनको संकेत "धेरै गाईवस्तु" भनिएको छ; कृषि युगमा त्यो सम्पत्ति थियो, आज त्यसको अर्थ घरजग्गा, बचत वा फस्टाएको व्यवसाय हुन सक्छ।</li>
-              <li><strong>परिस्थिति</strong> (वातावरण): परिवार, आर्थिक अवस्था, शिक्षा र स्वास्थ्यले कुण्डली कसरी फल्छ भन्ने तय गर्छन्। प्रकोप, महामारी र युद्धले पनि सबैको फल एकैचोटि बदल्न सक्छन्।</li>
-              <li><strong>पात्र</strong> (व्यक्ति): हरेक व्यक्तिको आफ्नै स्वभाव, शरीर, मन र संस्कार हुन्छ। एउटै सिर्जनात्मक योगले रुचिअनुसार कसैलाई संगीतकार र कसैलाई आविष्कारक इन्जिनियर बनाउन सक्छ।</li>
+              <li><strong>देश</strong> (स्थान): उही ग्रहले फरक ठाउँमा फरक फल दिन्छ। मरुभूमिमा हुर्केको र हिमालमा हुर्केको व्यक्तिका अवसर र चुनौती फरक हुन्छन्, र संस्कृतिले उसले गर्न सक्ने कुरालाई आकार दिन्छ। सम्बन्धविच्छेद वा दोस्रो विवाह नेपाल र भारतमा ठूलो कुरा हो, तर अमेरिकामा सामान्य। उपाय पनि भूमिसुहाउँदो हुनुपर्छ: नदीमा वस्तु बगाउनु नेपालमा प्रचलित उपाय हो, तर धेरै देशमा गैरकानुनी।</li>
+              <li><strong>काल</strong> (समय): युगअनुसार पेशा, प्रविधि र मूल्यमान्यता बदलिन्छन्, त्यसैले योगलाई आफ्नो युगअनुसार अनुवाद गर्नुपर्छ। राजा-महाराजाको युगमा राजयोगको अर्थ एउटा थियो, आजको लोकतान्त्रिक युगमा अर्कै छ। सारा संसारको समयले पनि फरक पार्छ: कोरोनाको बेला बलियो राजयोग भएकाहरूको पनि योग प्रकट हुन सकेन, किनकि काल प्रतिकूल थियो। र पूरै पुरानो शैलीको उपाय आजको संसारमा जस्ताको तस्तै दिन सकिँदैन।</li>
+              <li><strong>परिस्थिति</strong> (वातावरण): परिवार, आर्थिक अवस्था, शिक्षा र स्वास्थ्यले कुण्डली कसरी फल्छ भन्ने तय गर्छन्: धनी र गरिब परिवारमा जन्मेका बच्चाले उस्तै अवसर पाउँदैनन्। प्रकोप, महामारी र युद्धले पनि सबैको फल एकैचोटि बदल्न सक्छन्।</li>
+              <li><strong>पात्र</strong> (व्यक्ति): हरेक व्यक्तिको आफ्नै स्वभाव, शरीर, मन र संस्कार हुन्छ। एउटै सिर्जनात्मक योगले रुचिअनुसार कसैलाई संगीतकार र कसैलाई आविष्कारक इन्जिनियर बनाउन सक्छ। आस्था पनि महत्त्वपूर्ण छ: धर्ममा विश्वास नगर्नेलाई मन्दिर जाने जस्तो उपाय दिन मिल्दैन; वैकल्पिक उपाय चाहिन्छ।</li>
               <li><strong>पुरुषार्थ</strong> (प्रयत्न): सबैभन्दा महत्त्वपूर्ण। ज्योतिषले सम्भावना देखाउँछ; त्यसमध्ये कति साकार हुन्छ भन्ने प्रयत्नले तय गर्छ। अल्छीमा खेर गएको राम्रो दशाले थोरै दिन्छ; दृढ संकल्पसाथ सामना गरिएको कठिन दशा पार गर्न सकिन्छ।</li>
             </ul>
           </>}
         />
       </Prose>
 
+      <SubHeading>{t('When the context is left out', 'जब सन्दर्भ छुटाइन्छ')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<p>Most wrong predictions do not come from bad mathematics. They come from reading a correct chart for the wrong place, the wrong time or the wrong person. Here are two cases for each of the five factors. Pick one, read what the chart alone predicted, what was missed, and the better reading or remedy.</p>}
+          ne={<p>धेरैजसो गलत फलादेश गलत गणितबाट आउँदैनन्। सही कुण्डलीलाई गलत ठाउँ, गलत समय वा गलत व्यक्तिका लागि पढ्दा आउँछन्। यहाँ पाँचै पक्षका दुई-दुई उदाहरण छन्। एउटा छान्नुहोस्, कुण्डली मात्र हेरेर के भनियो, के छुट्यो, र राम्रो फलादेश वा उपाय के हो पढ्नुहोस्।</p>}
+        />
+      </Prose>
+      <Figure caption={t('Ten cases where a correct chart gave a wrong prediction, and how desh, kaal, paristhiti, patra or purushartha puts it right.', 'सही कुण्डलीले गलत फलादेश दिएका दस उदाहरण, र देश, काल, परिस्थिति, पात्र वा पुरुषार्थले त्यसलाई कसरी सच्याउँछ।')}>
+        <ContextCases />
+      </Figure>
+
+      <SubHeading>{t('All five together', 'पाँचै एकसाथ')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<p>In real life the five factors act together. Take one chart with a strong Raja Yoga, a promise of power and status, and change one factor at a time.</p>}
+          ne={<p>वास्तविक जीवनमा पाँचै पक्ष सँगै काम गर्छन्। बलियो राजयोग, अर्थात् शक्ति र प्रतिष्ठाको सम्भावना भएको एउटा कुण्डली लिनुहोस्, र एकपटकमा एउटा पक्ष बदल्नुहोस्।</p>}
+        />
+      </Prose>
       <Figure caption={t('Change each factor and watch the same yoga turn into a different life.', 'हरेक पक्ष बदल्नुहोस् र एउटै योग फरक जीवनमा बदलिएको हेर्नुहोस्।')}>
         <SameYogaDifferentLives />
       </Figure>
 
       <KeyIdea>
-        {t('Jyotish is a guide. Doing the work is the person’s own responsibility.', 'ज्योतिष मार्गदर्शक हो। कर्म गर्ने जिम्मा व्यक्ति स्वयम्‌को हो।')}
+        {t('The chart says what kind of thing is likely. Desh, kaal and patra say what shape it will take for this person, here and now. Jyotish is a guide; doing the work is the person’s own responsibility.',
+          'कुण्डलीले कस्तो किसिमको कुरा हुने सम्भावना छ भन्छ। देश, काल र पात्रले यो व्यक्तिका लागि, यहाँ र अहिले, त्यसले कुन रूप लिन्छ भन्छन्। ज्योतिष मार्गदर्शक हो; कर्म गर्ने जिम्मा व्यक्ति स्वयम्‌को हो।')}
       </KeyIdea>
     </Topic>
+  )
+}
+
+// ─── Uttarayan and Dakshinayan ───────────────────────────────────────────────
+
+const AYANAS = [
+  {
+    id: 'uttarayan',
+    name: { en: 'Uttarayan', ne: 'उत्तरायण' },
+    gloss: { en: 'The Sun’s journey north', ne: 'सूर्यको उत्तरतर्फको यात्रा' },
+    from: {
+      en: 'From Maghe Sankranti (1 Magh, about 14–15 January), when the Sun enters Makara, until the end of Asar (mid-July).',
+      ne: 'माघे संक्रान्ति (माघ १, करिब जनवरी १४–१५), सूर्य मकरमा प्रवेश गरेदेखि असार मसान्त (जुलाई मध्य) सम्म।',
+    },
+    months: { en: ['Magh', 'Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Asar'], ne: ['माघ', 'फागुन', 'चैत', 'वैशाख', 'जेठ', 'असार'] },
+    rashis: { en: 'Sun in Makara → Mithuna', ne: 'सूर्य मकरदेखि मिथुनसम्म' },
+    meaning: {
+      en: 'Called the day of the devas. Days are long and the light is growing, so it is held auspicious for new beginnings: weddings, bratabandha, moving into a new house. In the Mahabharata, Bhishma waited on his bed of arrows for Uttarayan before leaving his body.',
+      ne: 'देवताको दिन भनिन्छ। दिन लामा हुन्छन् र उज्यालो बढ्दै जान्छ, त्यसैले नयाँ सुरुआतका लागि शुभ मानिन्छ: विवाह, व्रतबन्ध, गृहप्रवेश। महाभारतमा भीष्मले शरशय्यामा उत्तरायण कुरेर मात्र देह त्याग गरे।',
+    },
+    color: 'from-amber-400/25 to-amber-100/10 border-amber-500/40',
+    arrow: '↑',
+  },
+  {
+    id: 'dakshinayan',
+    name: { en: 'Dakshinayan', ne: 'दक्षिणायन' },
+    gloss: { en: 'The Sun’s journey south', ne: 'सूर्यको दक्षिणतर्फको यात्रा' },
+    from: {
+      en: 'From Shrawan Sankranti (1 Shrawan, about 16–17 July), when the Sun enters Karkata, until the end of Poush (mid-January).',
+      ne: 'साउने संक्रान्ति (साउन १, करिब जुलाई १६–१७), सूर्य कर्कटमा प्रवेश गरेदेखि पुस मसान्त (जनवरी मध्य) सम्म।',
+    },
+    months: { en: ['Shrawan', 'Bhadra', 'Ashoj', 'Kartik', 'Mangsir', 'Poush'], ne: ['साउन', 'भदौ', 'असोज', 'कात्तिक', 'मंसिर', 'पुस'] },
+    rashis: { en: 'Sun in Karkata → Dhanu', ne: 'सूर्य कर्कटदेखि धनुसम्म' },
+    meaning: {
+      en: 'Called the night of the devas, a time turned inward and towards the ancestors. It holds Chaturmas, the sixteen days of shraddha for the pitris, and the great festivals of Dashain and Tihar.',
+      ne: 'देवताको रात भनिन्छ: भित्रतिर फर्कने र पितृतिर ध्यान दिने समय। यसैमा चातुर्मास, पितृका लागि सोह्र श्राद्ध, र दशैं-तिहार जस्ता महान् चाड पर्छन्।',
+    },
+    color: 'from-indigo-500/20 to-indigo-100/10 border-indigo-500/40',
+    arrow: '↓',
+  },
+] as const
+
+/** The two halves of the Sun’s year, with their months and meaning. */
+function Ayanas() {
+  const { lang } = useLang()
+  const t = useT()
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {AYANAS.map((a, i) => (
+        <Reveal key={a.id} delay={i * 0.1}>
+          <div className={`h-full rounded-2xl border bg-gradient-to-br p-5 ${a.color}`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <h4 className="font-serif text-2xl font-semibold text-foreground">{a.name[lang]}</h4>
+              <span aria-hidden className="text-2xl text-primary">{a.arrow}</span>
+            </div>
+            <p className="text-sm font-medium text-primary">{a.gloss[lang]}</p>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/85">{a.from[lang]}</p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t('Months', 'महिना')}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {a.months[lang].map(m => (
+                <span key={m} className="rounded-full border border-border bg-card px-2.5 py-0.5 text-sm">{m}</span>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">{a.rashis[lang]}</p>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/85">{a.meaning[lang]}</p>
+          </div>
+        </Reveal>
+      ))}
+    </div>
   )
 }

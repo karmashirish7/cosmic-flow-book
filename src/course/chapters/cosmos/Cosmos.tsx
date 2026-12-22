@@ -1,11 +1,15 @@
-import { Droplets, Shield, Thermometer, Globe2, Rabbit, Turtle, Repeat, Hourglass, Eye, Sparkles } from 'lucide-react'
+import { Droplets, Shield, Thermometer, Globe2, Rabbit, Turtle, Repeat, Hourglass, Eye, Sparkles, Star, MoveLeft, ScrollText } from 'lucide-react'
 import { Topic, Prose, KeyIdea, Figure, Scrolly, Reveal, Points, SubHeading } from '@/course/kit'
-import { GRAHAS } from '@/course/data/grahas'
+import { GRAHAS, swatchOf } from '@/course/data/grahas'
 import { TIME_PER_RASHI } from '@/course/data/planets'
 import { Tr, useLang, useT } from '@/i18n/language'
 import { SpaceScene, SizeStrip, SolarSystemExplorer } from './space'
-import { ZodiacRace, RetrogradeDemo, CombustionDemo, NodesScene } from './motion'
-import { DayNight, WeekdayStar, MoonPhaseTithi, SolarYear } from './time'
+import { ZodiacRace, RetrogradeDemo, CombustionDemo } from './motion'
+import { NodesScene } from './nodes'
+import { DayNight, MoonPhaseTithi, SolarYear } from './time'
+import { HoraStory } from './hora'
+import { EarthTilt, AxisWobble } from './axis'
+import CosmicTime from './CosmicTime'
 
 // Chapter 2: Cosmos (Space and Time). Facts are rounded; Jyotish figures are averages.
 export default function Cosmos() {
@@ -20,6 +24,8 @@ export default function Cosmos() {
       <Week />
       <Month />
       <Year />
+      <Axis />
+      <CosmicTime />
     </>
   )
 }
@@ -134,7 +140,7 @@ function Speed() {
                 const g = GRAHAS.find(x => x.id === r.id)!
                 return (
                   <tr key={r.id}>
-                    <td className="p-3"><span className="mr-2 inline-block h-3 w-3 rounded-full align-middle" style={{ background: g.color }} />{g.name[lang]}</td>
+                    <td className="p-3"><span className="mr-2 inline-block h-3 w-3 rounded-full align-middle" style={{ background: swatchOf(g) }} />{g.name[lang]}</td>
                     <td className="p-3 font-medium">{r.time[lang]}</td>
                     <td className="p-3 text-muted-foreground">{r.retro[lang]}</td>
                   </tr>
@@ -172,7 +178,7 @@ function Retrograde() {
           </>}
         />
       </Prose>
-      <Figure caption={t('Watch the red line in the graph: those are the weeks when Mars appears to move backwards.', 'ग्राफको रातो रेखा हेर्नुहोस्: त्यही हप्ताहरूमा मंगल उल्टो हिँडेझैं देखिन्छ।')}>
+      <Figure caption={t('Real positions of the Earth and Mars, day by day. Left: the orbits. Right: the same days in the night sky, one dot every three days; red dots are the vakri days. Try each year: the tilt of Mars’ orbit makes a loop one time and a zigzag another.', 'पृथ्वी र मंगलको दिनदिनैको वास्तविक स्थिति। बायाँ: कक्षहरू। दायाँ: तिनै दिन रातको आकाशमा, हरेक तीन दिनमा एक थोप्लो; राता थोप्ला वक्री दिन हुन्। हरेक वर्ष हेर्नुहोस्: मंगलको कक्षको झुकावले कहिले फन्दा, कहिले टेढोमेढो बाटो बनाउँछ।')}>
         <RetrogradeDemo />
       </Figure>
       <Points items={[
@@ -268,8 +274,8 @@ function Week() {
           </>}
         />
       </Prose>
-      <Figure caption={t('Press the button once for each day of the week.', 'हप्ताको हरेक दिनका लागि एक पटक बटन थिच्नुहोस्।')}>
-        <WeekdayStar />
+      <Figure caption={t('Four steps: the grahas by speed, the horas given out in that order, the 24 horas from sunrise, and the week they make. Pick any day to start from.', 'चार चरण: गतिअनुसार ग्रह, त्यही क्रममा बाँडिएका होरा, सूर्योदयदेखिका २४ होरा, र तिनले बनाउने हप्ता। सुरु गर्ने कुनै पनि दिन छान्नुहोस्।')}>
+        <HoraStory />
       </Figure>
     </Topic>
   )
@@ -317,6 +323,76 @@ function Year() {
           ne={<p>सौर्य वर्ष ३६५¼ दिनको हुन्छ, त्यसैले अंग्रेजी पात्रोमा हरेक चार वर्षमा एक दिन थपिन्छ (लिप वर्ष)। बाह्र चान्द्र महिना जम्मा करिब ३५४ दिनका हुन्छन्, सौर्य वर्षभन्दा ११ दिन छोटो। चाडपर्वलाई आफ्नै ऋतुमा राख्न ज्योतिषले करिब हरेक अढाई–तीन वर्षमा एउटा पूरै थप चान्द्र महिना, <strong>अधिकमास</strong> (मलमास) थप्छ।</p>}
         />
       </Prose>
+    </Topic>
+  )
+}
+
+function Axis() {
+  const t = useT()
+  return (
+    <Topic id="axis" eyebrow={t('Part 2 · Time', 'भाग २ · समय')} title={t('The Tilt and the Wobble of the Earth', 'पृथ्वीको झुकाव र डगमगाइ')}>
+      <Prose>
+        <Tr
+          en={<>
+            <p>The Earth spins on an axis, an imaginary line through the North and South Poles. That axis is not upright: it is <strong>tilted about 23.4°</strong> from the plane of the Earth’s orbit. And through the whole year it keeps pointing the same way in space, towards Dhruva, the pole star.</p>
+            <p>So as the Earth goes round the Sun, the northern half leans <strong>towards</strong> the Sun for part of the year and <strong>away</strong> from it for the other part. In Asar the north leans in: the Sun stands overhead 23.4° north of the equator, climbs high over Nepal and gives long, hot days. In Poush the north leans away: the Sun is overhead 23.4° south, stays low over Nepal and the days are short and cold. The Sun’s walk from one turning point to the other is exactly <strong>Uttarayan</strong> and <strong>Dakshinayan</strong>.</p>
+            <p>Seasons do not come from the distance to the Sun. The Earth is actually <em>closest</em> to the Sun in early January, in the middle of our winter.</p>
+          </>}
+          ne={<>
+            <p>पृथ्वी एउटा अक्षमा घुम्छ, उत्तरी र दक्षिणी ध्रुव छेड्ने काल्पनिक रेखा। यो अक्ष ठाडो छैन: पृथ्वीको परिक्रमा-तलबाट <strong>करिब २३.४° झुकेको</strong> छ। र वर्षभरि यसले अन्तरिक्षमा एउटै दिशा, ध्रुवतारातिर, देखाइरहन्छ।</p>
+            <p>त्यसैले पृथ्वीले सूर्यको परिक्रमा गर्दा वर्षको केही समय उत्तरी भाग सूर्य<strong>तिर</strong> ढल्कन्छ र बाँकी समय सूर्य<strong>बाट पर</strong>। असारमा उत्तर सूर्यतिर ढल्कन्छ: सूर्य भूमध्यरेखाभन्दा २३.४° उत्तरमा ठीक टाउकोमाथि हुन्छ, नेपालमाथि अग्लो चढ्छ र लामा, गर्मी दिन दिन्छ। पुसमा उत्तर टाढा ढल्कन्छ: सूर्य २३.४° दक्षिणमा टाउकोमाथि हुन्छ, नेपालमाथि होचो रहन्छ र दिन छोटा र चिसा हुन्छन्। एउटा मोडबाट अर्को मोडसम्म सूर्यको यही यात्रा नै <strong>उत्तरायण</strong> र <strong>दक्षिणायन</strong> हो।</p>
+            <p>ऋतु सूर्यसँगको दूरीले आउने होइन। पृथ्वी त जनवरीको सुरुमा, हाम्रो जाडोको बीचमा, सूर्यको <em>सबैभन्दा नजिक</em> हुन्छ।</p>
+          </>}
+        />
+      </Prose>
+      <Figure caption={t('Play the year. The axis never turns: it is the Earth’s place around the Sun that changes which pole leans in.',
+        'वर्ष चलाउनुहोस्। अक्ष कहिल्यै फर्कँदैन: सूर्यको वरिपरि पृथ्वीको ठाउँ फेरिँदा कुन ध्रुव सूर्यतिर ढल्कन्छ भन्ने फेरिन्छ।')}>
+        <EarthTilt />
+      </Figure>
+      <Prose>
+        <Tr
+          en={<p>The two lines where the Sun turns back are the <strong>Tropic of Cancer</strong> (Karka rekha, 23.4° N, just south of Nepal) and the <strong>Tropic of Capricorn</strong> (Makar rekha, 23.4° S). They were named about two thousand years ago, when the Sun turned back in Karkata and Makara. Today it turns back in Mithuna and Dhanu. The reason is the wobble.</p>}
+          ne={<p>सूर्य फर्किने दुई रेखा <strong>कर्क रेखा</strong> (२३.४° उत्तर, नेपालभन्दा अलि दक्षिण) र <strong>मकर रेखा</strong> (२३.४° दक्षिण) हुन्। करिब दुई हजार वर्षअघि, जब सूर्य कर्कट र मकरमा फर्किन्थ्यो, यी नाम राखिए। आज यो मिथुन र धनुमै फर्किन्छ। कारण हो डगमगाइ।</p>}
+        />
+      </Prose>
+
+      <SubHeading>{t('The slow wobble: ayana chalana', 'बिस्तारै डगमगाइ: अयन चलन')}</SubHeading>
+      <Prose>
+        <Tr
+          en={<p>The Earth is not a perfect ball: it bulges a little at the equator. The Sun and the Moon pull on that bulge, trying to stand the axis upright. The spinning Earth does not give in; instead, like a <strong>spinning top</strong> that is slowing down, its axis slowly traces a circle in the sky. One full circle takes about <strong>25,800 years</strong>. Astronomers call it <em>precession</em>; Jyotish calls it <em>ayana chalana</em>, the moving of the ayanas.</p>}
+          ne={<p>पृथ्वी पूरै गोलो छैन: भूमध्यरेखामा अलिकति फुकेको छ। सूर्य र चन्द्रमाले त्यो फुकेको भागलाई तानेर अक्षलाई ठाडो पार्न खोज्छन्। घुमिरहेको पृथ्वी झुक्दैन; बरु ढिलो हुँदै गएको <strong>लट्टु</strong>जस्तै यसको अक्ष आकाशमा बिस्तारै एउटा घेरा कोर्छ। एउटा पूरा घेरा करिब <strong>२५,८०० वर्ष</strong> लाग्छ। खगोलशास्त्रीहरू यसलाई <em>प्रिसेसन</em> भन्छन्; ज्योतिषमा यो <em>अयन चलन</em> हो, अयनको सराइ।</p>}
+        />
+      </Prose>
+      <Figure caption={t('Drag through the ages or play the full circle. On the left the axis turns, and the pole star changes. On the right the spring equinox slides backwards through the rashis; the gap from Mesha 0° is the ayanamsha.',
+        'युगहरूमा तान्नुहोस् वा पूरा घेरा चलाउनुहोस्। बायाँ अक्ष घुम्छ र ध्रुवतारा फेरिन्छ। दायाँ वसन्त विषुव राशिहरूमा पछाडितिर सर्छ; मेष ०° बाटको त्यो फरक नै अयनांश हो।')}>
+        <AxisWobble />
+      </Figure>
+      <Points items={[
+        { Icon: Star, title: t('The pole star changes', 'ध्रुवतारा फेरिन्छ'),
+          body: t('About 4,800 years ago the axis pointed near Thuban. Today it points near Polaris (Dhruva), closest around 2100. In about 12,000 years bright Vega (Abhijit) will be near the pole.',
+            'करिब ४,८०० वर्षअघि अक्ष थुबानतिर थियो। आज ध्रुवतारातिर छ, सन् २१०० तिर सबैभन्दा नजिक हुन्छ। करिब १२,००० वर्षपछि चम्किलो अभिजित् (भेगा) ध्रुवनजिक हुनेछ।') },
+        { Icon: MoveLeft, title: t('The equinox slides back', 'विषुव पछाडि सर्छ'),
+          body: t('Against the fixed stars, the equinox moves backwards about 1° every 72 years. That gap is the ayanamsha, about 24° today. Western astrology counts rashis from the equinox (sayana); Jyotish counts them from the stars (nirayana).',
+            'स्थिर ताराहरूको तुलनामा विषुव हरेक ७२ वर्षमा करिब १° पछाडि सर्छ। त्यो फरक अयनांश हो, आज करिब २४°। पश्चिमी ज्योतिषले राशि विषुवबाट गन्छ (सायन); हाम्रो ज्योतिषले ताराबाट (निरयन)।') },
+        { Icon: Hourglass, title: t('The sankrantis drift', 'संक्रान्ति सर्दै जान्छ'),
+          body: t('Around 285 CE the two zodiacs matched, and Makar Sankranti fell on the winter solstice. Now it falls about 24 days later, on 14–15 January, and it keeps moving about one day every 72 years.',
+            'करिब ई. २८५ मा दुवै राशिचक्र मिल्थे र मकर संक्रान्ति ठीक उत्तरायण-बिन्दुमा पर्थ्यो। अहिले यो करिब २४ दिनपछि, जनवरी १४–१५ मा पर्छ, र हरेक ७२ वर्षमा करिब एक दिन सर्दै जान्छ।') },
+        { Icon: ScrollText, title: t('Known to the tradition', 'परम्पराले चिनेको'),
+          body: t('The Surya Siddhanta describes the movement of the equinoxes, though as a swing back and forth of 27° rather than a full circle. Vedic texts place the equinox among the Krittika stars, and some scholars use that to estimate how old those texts are.',
+            'सूर्य सिद्धान्तले विषुवको चलनको वर्णन गर्छ, यद्यपि पूरा घेराको सट्टा २७° सम्म यता-उता हल्लिने रूपमा। वैदिक ग्रन्थहरूले विषुवलाई कृत्तिका ताराबीच राख्छन्, र केही विद्वानहरू त्यसैबाट ती ग्रन्थ कति पुराना हुन् भन्ने अनुमान गर्छन्।') },
+      ]} />
+      <Prose>
+        <Tr
+          en={<p>There is a smaller nod too. The tilt itself rocks between about 22.1° and 24.5° over some 41,000 years, and the axis trembles slightly (<em>nutation</em>) every <strong>18.6 years</strong>. That is the same 18.6-year cycle as Rahu and Ketu, because the tilted orbit of the Moon is what causes it.</p>}
+          ne={<p>अझ सानो हल्लाइ पनि छ। झुकाव आफैं करिब ४१,००० वर्षमा २२.१° देखि २४.५° बीच हल्लिन्छ, र अक्ष हरेक <strong>१८.६ वर्ष</strong>मा अलिकति काँप्छ (<em>न्युटेसन</em>)। यो राहु–केतुकै १८.६ वर्षको चक्र हो, किनभने चन्द्रमाको झुकेको कक्षाले नै यसो गराउँछ।</p>}
+        />
+      </Prose>
+      <KeyIdea>
+        <Tr
+          en={<p>One axis, two clocks. Its <strong>tilt</strong> makes the year: Uttarayan and Dakshinayan, summer and winter. Its <strong>wobble</strong> makes the ages: it slides the seasons against the stars, and Jyotish keeps account of it as the ayanamsha.</p>}
+          ne={<p>एउटै अक्ष, दुई घडी। यसको <strong>झुकाव</strong>ले वर्ष बनाउँछ: उत्तरायण र दक्षिणायन, गर्मी र जाडो। यसको <strong>डगमगाइ</strong>ले युग बनाउँछ: ऋतुलाई ताराहरूको तुलनामा सार्छ, र ज्योतिषले त्यसको हिसाब अयनांशका रूपमा राख्छ।</p>}
+        />
+      </KeyIdea>
     </Topic>
   )
 }

@@ -8,57 +8,168 @@ type Bi = { en: string; ne: string }
 
 // ─── Karma → bhagya cycle ────────────────────────────────────────────────────
 
-const CYCLE: { name: Bi; sub: Bi; deg: number }[] = [
-  { name: { en: 'Karma', ne: 'कर्म' }, sub: { en: 'an action', ne: 'गरिएको काम' }, deg: 90 },
-  { name: { en: 'Sanskara', ne: 'संस्कार' }, sub: { en: 'the seed it leaves', ne: 'यसले छोड्ने बीउ' }, deg: 0 },
-  { name: { en: 'Time', ne: 'समय' }, sub: { en: 'the seed ripens', ne: 'बीउ पाक्छ' }, deg: 270 },
-  { name: { en: 'Bhagya', ne: 'भाग्य' }, sub: { en: 'the fruit arrives', ne: 'फल आइपुग्छ' }, deg: 180 },
+const CYCLE: { name: Bi; sub: Bi; note: Bi }[] = [
+  { name: { en: 'Karma', ne: 'कर्म' }, sub: { en: 'an action', ne: 'गरिएको काम' },
+    note: { en: 'An action is done', ne: 'एउटा कर्म गरियो' } },
+  { name: { en: 'Sanskara', ne: 'संस्कार' }, sub: { en: 'the seed it leaves', ne: 'छोडिएको बीउ' },
+    note: { en: 'It leaves a seed in us', ne: 'यसले हामीमा बीउ छोड्छ' } },
+  { name: { en: 'Time', ne: 'समय' }, sub: { en: 'the seed ripens', ne: 'बीउ पाक्छ' },
+    note: { en: 'Time ripens the seed', ne: 'समयले बीउ पकाउँछ' } },
+  { name: { en: 'Bhagya', ne: 'भाग्य' }, sub: { en: 'the fruit arrives', ne: 'फल आइपुग्छ' },
+    note: { en: 'How you meet the fruit is the next karma', ne: 'फललाई कसरी भेट्नुहुन्छ, त्यही अर्को कर्म' } },
 ]
+
+const C = 200
+const R = 128
+const NODE = 50
+const SEG_MS = 2400
+/** Station i sits at the top, right, bottom, left: clockwise from Karma. */
+const stationDeg = (i: number) => 90 - 90 * i
+
+/** What the travelling seed looks like on each leg of the journey. */
+function Traveller({ leg }: { leg: number }) {
+  if (leg === 0) {
+    // a spark: the action
+    return (
+      <g>
+        <circle r="9" fill="#fbbf24" opacity="0.35" />
+        <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#f59e0b" />
+      </g>
+    )
+  }
+  if (leg === 1) {
+    // a seed: the impression
+    return <ellipse rx="5" ry="7.5" fill="#8a5a2b" stroke="#5c3a17" strokeWidth="1" transform="rotate(30)" />
+  }
+  if (leg === 2) {
+    // a sprout: ripening
+    return (
+      <g>
+        <path d="M0 6 L0 -4" stroke="#3f8f3a" strokeWidth="2" strokeLinecap="round" />
+        <path d="M0 -2 C-6 -4 -8 -9 -6 -11 C-2 -10 0 -6 0 -2 Z" fill="#4caf50" />
+        <path d="M0 -4 C5 -6 8 -10 7 -12 C3 -12 0 -8 0 -4 Z" fill="#66bb6a" />
+        <ellipse cy="7" rx="5" ry="2.5" fill="#8a5a2b" />
+      </g>
+    )
+  }
+  // a fruit: bhagya
+  return (
+    <g>
+      <circle r="8" fill="#e8552d" />
+      <circle cx="-2.5" cy="-2.5" r="2.2" fill="#fff" opacity="0.45" />
+      <path d="M0 -8 C1 -11 4 -12 6 -12 C5 -10 3 -8 0 -8 Z" fill="#4caf50" />
+    </g>
+  )
+}
 
 /** Animated cycle: action → seed → ripening → fruit → (your response) → action. */
 export function KarmaCycle() {
   const { lang } = useLang()
   const t = useT()
   const reduce = useReducedMotion()
-  const [active, setActive] = useState(0)
+  const [p, setP] = useState(0.55)
 
   useEffect(() => {
     if (reduce) return
-    const id = setInterval(() => setActive(a => (a + 1) % 4), 1800)
-    return () => clearInterval(id)
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      setP((Math.max(0, now - start) / SEG_MS) % 4)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
   }, [reduce])
 
+  const leg = Math.min(3, Math.max(0, Math.floor(p)))
+  const f = p - leg
+  // The seed rests at a station for a moment, then travels along the ring to the next.
+  const move = Math.min(1, Math.max(0, (f - 0.25) / 0.75))
+  const ease = move < 0.5 ? 2 * move * move : 1 - (-2 * move + 2) ** 2 / 2
+  const deg = stationDeg(leg) - 90 * ease
+  const [sx, sy] = polar(C, C, R, deg)
+  const [fx, fy] = polar(C, C, R, stationDeg(leg))
+  const arrived = (leg + (move >= 1 ? 1 : 0)) % 4
+  const pulse = f < 0.3 ? f / 0.3 : 1
+
   return (
-    <svg viewBox="0 0 400 400" className="mx-auto w-full max-w-md" role="img"
-      aria-label={t('The cycle of karma and bhagya', 'कर्म र भाग्यको चक्र')}>
-      <defs>
-        <marker id="kc-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="hsl(var(--primary))" />
-        </marker>
-      </defs>
-      <circle cx="200" cy="200" r="130" fill="none" stroke="hsl(var(--border))" strokeWidth="2" />
-      {/* Arrows between the stations, clockwise */}
-      {CYCLE.map((c, i) => {
-        const [x1, y1] = polar(200, 200, 130, c.deg - 22)
-        const [x2, y2] = polar(200, 200, 130, c.deg - 68)
-        return <path key={i} d={`M${x1} ${y1} A130 130 0 0 1 ${x2} ${y2}`} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" markerEnd="url(#kc-arrow)" opacity={active === i ? 1 : 0.35} />
-      })}
-      {CYCLE.map((c, i) => {
-        const [x, y] = polar(200, 200, 130, c.deg)
-        const on = active === i
-        return (
-          <g key={i}>
-            <motion.circle cx={x} cy={y} r="42" animate={{ scale: on ? 1.08 : 1 }} style={{ originX: `${x}px`, originY: `${y}px` }}
-              fill={on ? 'hsl(var(--primary))' : 'hsl(var(--card))'} stroke="hsl(var(--primary))" strokeWidth="2" />
-            <text x={x} y={y - 2} textAnchor="middle" fontSize="15" fontWeight="700" fill={on ? '#fff' : 'hsl(var(--foreground))'}>{c.name[lang]}</text>
-            <text x={x} y={y + 15} textAnchor="middle" fontSize="10" fill={on ? '#fff' : 'hsl(var(--muted-foreground))'}>{c.sub[lang]}</text>
+    <div>
+      <svg viewBox="0 0 400 400" className="mx-auto w-full max-w-md" role="img"
+        aria-label={t('The cycle of karma and bhagya', 'कर्म र भाग्यको चक्र')}>
+        <defs>
+          <filter id="kc-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
+          <marker id="kc-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="hsl(var(--primary))" opacity="0.5" />
+          </marker>
+        </defs>
+
+        {/* The ring, with faint arrows between stations */}
+        <circle cx={C} cy={C} r={R} fill="none" stroke="hsl(var(--border))" strokeWidth="2" />
+        {CYCLE.map((_, i) => {
+          const [x1, y1] = polar(C, C, R, stationDeg(i) - 27)
+          const [x2, y2] = polar(C, C, R, stationDeg(i) - 63)
+          return <path key={i} d={`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`} fill="none" stroke="hsl(var(--primary))" strokeOpacity="0.25" strokeWidth="2" markerEnd="url(#kc-arrow)" />
+        })}
+
+        {/* The glowing trail behind the travelling seed */}
+        {ease > 0 && (
+          <>
+            <path d={`M${fx} ${fy} A${R} ${R} 0 0 1 ${sx} ${sy}`} fill="none" stroke="hsl(var(--primary))" strokeWidth="6" strokeLinecap="round" opacity="0.35" filter="url(#kc-glow)" />
+            <path d={`M${fx} ${fy} A${R} ${R} 0 0 1 ${sx} ${sy}`} fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" />
+          </>
+        )}
+
+        {/* Stations */}
+        {CYCLE.map((c, i) => {
+          const [x, y] = polar(C, C, R, stationDeg(i))
+          const on = arrived === i
+          return (
+            <g key={i}>
+              {on && !reduce && (
+                <circle cx={x} cy={y} r={NODE + 18 * pulse} fill="none" stroke="hsl(var(--primary))" strokeWidth="2" opacity={1 - pulse} />
+              )}
+              <circle cx={x} cy={y} r={NODE} fill={on ? 'hsl(var(--primary))' : 'hsl(var(--card))'} stroke="hsl(var(--primary))" strokeWidth="2"
+                style={{ transition: 'fill 0.4s' }} />
+              <text x={x} y={y - 1} textAnchor="middle" fontSize="15" fontWeight="700" fill={on ? '#fff' : 'hsl(var(--foreground))'}>{c.name[lang]}</text>
+              <text x={x} y={y + 15} textAnchor="middle" fontSize="9.5" fill={on ? '#ffffffd9' : 'hsl(var(--muted-foreground))'}>{c.sub[lang]}</text>
+            </g>
+          )
+        })}
+
+        {/* The seed itself, changing as it goes */}
+        {ease * 90 > 26 && ease * 90 < 64 && (
+          <g transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`}>
+            <circle r="15" fill="hsl(var(--card))" stroke="hsl(var(--primary))" strokeOpacity="0.4" />
+            <Traveller leg={leg} />
           </g>
-        )
-      })}
-      <text x="200" y="196" textAnchor="middle" fontSize="12" fill="hsl(var(--muted-foreground))">{t('How you respond', 'तपाईंको प्रतिक्रिया')}</text>
-      <text x="200" y="213" textAnchor="middle" fontSize="12" fill="hsl(var(--muted-foreground))">{t('is the next karma', 'अर्को कर्म हो')}</text>
-    </svg>
+        )}
+
+        {/* What is happening now, in the middle */}
+        <AnimatePresence mode="wait">
+          <motion.g key={`${arrived}${lang}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            <g transform={`translate(${C} ${C - 22})`}><Traveller leg={arrived} /></g>
+            {wrap(CYCLE[arrived].note[lang], 24).map((line, k, all) => (
+              <text key={k} x={C} y={C + 12 + k * 15 - (all.length - 1) * 4} textAnchor="middle" fontSize="12" fill="hsl(var(--foreground))" fillOpacity="0.8">{line}</text>
+            ))}
+          </motion.g>
+        </AnimatePresence>
+      </svg>
+    </div>
   )
+}
+
+/** Breaks a short phrase into lines of about `max` characters. */
+function wrap(text: string, max: number) {
+  const lines: string[] = []
+  let cur = ''
+  for (const w of text.split(' ')) {
+    if (cur && (cur + ' ' + w).length > max) {
+      lines.push(cur)
+      cur = w
+    } else cur = cur ? `${cur} ${w}` : w
+  }
+  if (cur) lines.push(cur)
+  return lines
 }
 
 // ─── Bhagya × effort ─────────────────────────────────────────────────────────

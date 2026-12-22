@@ -8,6 +8,8 @@ export interface Graha {
   /** Short label for charts. */
   abbr: Bi
   color: string
+  /** CSS background for swatches when one flat colour is not enough (Ketu is black and white). */
+  swatch?: string
   /** Role in the classical "planetary cabinet". */
   role: Bi
   signifies: Bi
@@ -50,13 +52,16 @@ export const GRAHAS: Graha[] = [
     signifies: { en: 'Discipline, hard work, delay, longevity, service, sorrow', ne: 'अनुशासन, परिश्रम, ढिलाइ, आयु, सेवा, दुःख' },
   },
   {
-    id: 'ra', name: { en: 'Rahu', ne: 'राहु' }, abbr: { en: 'Ra', ne: 'रा' }, color: '#8c8c9a',
+    id: 'ra', name: { en: 'Rahu', ne: 'राहु' }, abbr: { en: 'Ra', ne: 'रा' }, color: '#7b4a26',
     role: { en: 'The army (a shadow planet)', ne: 'सेना (छाया ग्रह)' },
     signifies: { en: 'Desire, obsession, foreign things, sudden events, illusion', ne: 'इच्छा, लालसा, विदेश, आकस्मिक घटना, भ्रम' },
   },
   {
-    id: 'ke', name: { en: 'Ketu', ne: 'केतु' }, abbr: { en: 'Ke', ne: 'के' }, color: '#b08b6e',
+    id: 'ke', name: { en: 'Ketu', ne: 'केतु' }, abbr: { en: 'Ke', ne: 'के' }, color: '#4a4a4a', swatch: 'linear-gradient(135deg, #111 0 50%, #f4f4f4 50% 100%)',
     role: { en: 'The army (a shadow planet)', ne: 'सेना (छाया ग्रह)' },
     signifies: { en: 'Detachment, spirituality, skills from past lives, liberation (moksha)', ne: 'वैराग्य, आध्यात्मिकता, पूर्वजन्मको सीप, मोक्ष' },
   },
 ]
+
+/** The background to paint a graha's swatch with. */
+export const swatchOf = (g: Pick<Graha, 'color' | 'swatch'>) => g.swatch ?? g.color

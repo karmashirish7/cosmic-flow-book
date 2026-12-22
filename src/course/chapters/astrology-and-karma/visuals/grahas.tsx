@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { GRAHAS, type GrahaId } from '@/course/data/grahas'
+import { GRAHAS, swatchOf, type GrahaId } from '@/course/data/grahas'
 import { useLang, useT } from '@/i18n/language'
 import { cn } from '@/lib/utils'
 
@@ -49,8 +49,8 @@ export function GrahaSenses() {
             )}
           >
             <motion.span
-              className="block h-8 w-8 rounded-full"
-              style={{ background: x.color, boxShadow: x.id === sel ? `0 0 18px ${x.color}` : 'none' }}
+              className="block h-8 w-8 rounded-full ring-1 ring-black/15"
+              style={{ background: swatchOf(x), boxShadow: x.id === sel ? `0 0 18px ${x.color}` : 'none' }}
               animate={{ scale: x.id === sel ? 1.15 : 1 }}
             />
             <span className="text-xs font-medium leading-tight">{x.name[lang].split(' (')[0]}</span>
@@ -68,7 +68,7 @@ export function GrahaSenses() {
           className="rounded-xl bg-secondary/50 p-5"
         >
           <div className="flex items-center gap-3">
-            <span className="h-5 w-5 rounded-full" style={{ background: g.color }} />
+            <span className="h-5 w-5 rounded-full ring-1 ring-black/15" style={{ background: swatchOf(g) }} />
             <h3 className="font-serif text-xl font-semibold">{g.name[lang]}</h3>
           </div>
           <p className="mt-3 text-foreground/90">{SENSE[sel][lang]}</p>
@@ -142,7 +142,7 @@ export function RadioReceiver() {
             <button key={st.id} onClick={() => setStation(i)} aria-pressed={i === station}
               className={cn('flex items-center gap-2 rounded-full border px-3 py-1 text-sm',
                 i === station ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/50')}>
-              <span className="h-3 w-3 rounded-full" style={{ background: gg.color }} />
+              <span className="h-3 w-3 rounded-full ring-1 ring-black/15" style={{ background: swatchOf(gg) }} />
               {gg.name[lang].split(' (')[0]}
             </button>
           )
